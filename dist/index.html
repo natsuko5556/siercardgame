@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新人なのに、PMを任された</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: one Excel 方眼紙 sheet — file bar, stat cells, formula bar (the line), a 名刺 card you stamp with your 認印, sheet tabs. */
+:root {
+  --paper: #fcfcf9;
+  --grid: #e1e5df;
+  --ink: #1b231f;
+  --muted: #66706a;
+  --shu: #cc3527;      /* 朱肉 */
+  --excel: #217346;
+  --font-body: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, sans-serif;
+  --font-doc: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-display: "Dela Gothic One", "BIZ UDPGothic", sans-serif;
+  --cell: 18px;
+  --card-w: min(250px, 66vw, calc((100vh - 392px) / 1.22));
+  color-scheme: light;
+}
+@supports (height: 100dvh) {
+  :root { --card-w: min(250px, 66vw, calc((100dvh - 392px) / 1.22)); }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  color: var(--ink);
+  font-family: var(--font-body);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--excel); outline-offset: 2px; }
+
+.app {
+  position: relative;
+  height: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto auto; grid-template-columns: minmax(0, 1fr);
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  border-inline: 1px solid var(--grid);
+}
+
+/* file bar */
+.filebar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 16px;
+  background: var(--excel); color: #fff;
+  font-size: 12px; letter-spacing: .02em;
+}
+.filebar .x {
+  width: 18px; height: 18px; display: grid; place-items: center;
+  background: #fff; color: var(--excel); border-radius: 2px;
+  font-family: var(--font-display); font-size: 12px; line-height: 1;
+}
+.filebar .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* current PM row */
+.pmrow {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px 6px;
+}
+.pmrow .who { display: grid; gap: 2px; }
+.pmrow .gen { font-size: 11px; color: var(--muted); }
+.pmrow .nm { font-family: var(--font-doc); font-weight: 800; font-size: 18px; }
+.pmrow .when { margin-left: auto; text-align: right; display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.pmrow .date { font-size: 12px; color: var(--muted); }
+.pmrow .tenure { font-size: 14px; font-weight: 700; }
+
+.seal {
+  --s: 38px;
+  width: var(--s); height: var(--s); flex: none;
+  border: 2px solid var(--shu); border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--shu);
+  font-family: var(--font-doc); font-weight: 800;
+  font-size: calc(var(--s) * .34); line-height: 1;
+  writing-mode: vertical-rl;
+  letter-spacing: -.05em;
+}
+
+/* 工程 strip */
+.phases { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 4px 16px 2px; }
+.seg {
+  position: relative; height: 20px; overflow: hidden;
+  border: 1px solid #c9d0ca; background: #fff;
+  display: grid; place-items: center; font-size: 10.5px; color: var(--muted);
+}
+.seg .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: color-mix(in srgb, var(--excel) 20%, white); transition: width .4s; }
+.seg .pl { position: relative; white-space: nowrap; }
+.seg.done { background: color-mix(in srgb, var(--excel) 32%, white); border-color: color-mix(in srgb, var(--excel) 45%, white); color: var(--ink); }
+.seg.now { border-color: var(--excel); color: var(--excel); font-weight: 700; }
+
+/* stats */
+.stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  padding: 6px 16px 0;
+}
+.stat { display: grid; justify-items: center; gap: 6px; }
+.tile {
+  position: relative; width: 100%; max-width: 76px; height: 54px;
+  border: 1px solid #b9c2bb; background: #fff; overflow: hidden;
+  display: grid; place-items: center;
+  transition: border-color .2s, box-shadow .2s;
+}
+.fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 50%;
+  background: linear-gradient(to top, #5fb67a, #b4dcbf);
+  transition: height .5s cubic-bezier(.3,.7,.3,1), background .3s;
+}
+.lbl { position: relative; font-weight: 700; font-size: 17px; letter-spacing: .08em; }
+.stat.danger .tile { border-color: var(--shu); animation: pulse 1.1s ease-in-out infinite; }
+.stat.danger .fill { background: linear-gradient(to top, #d9483a, #f1aaa2); }
+.stat.up .tile { box-shadow: 0 0 0 3px color-mix(in srgb, var(--excel) 55%, transparent); }
+.stat.down .tile { box-shadow: 0 0 0 3px color-mix(in srgb, var(--shu) 55%, transparent); }
+@keyframes pulse { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--shu) 30%, transparent); } }
+.dotrow { height: 12px; display: grid; place-items: center; }
+.dot { width: 0; height: 0; border-radius: 50%; background: var(--ink); transition: width .15s, height .15s; }
+.dot.s { width: 6px; height: 6px; }
+.dot.l { width: 12px; height: 12px; }
+.dot.xl { width: 18px; height: 18px; background: var(--shu); }
+
+/* formula bar = the line */
+.formula {
+  display: grid; grid-template-columns: auto auto 1fr; align-items: stretch;
+  margin: 10px 16px 0; border: 1px solid #b9c2bb; background: #fff;
+}
+.namebox {
+  min-width: 64px; padding: 8px 8px; border-right: 1px solid #d3d9d4;
+  font-size: 12px; color: var(--muted); display: grid; place-items: center; text-align: center;
+  background: #f4f6f3;
+}
+.fx {
+  padding: 8px 8px; border-right: 1px solid #d3d9d4;
+  font-family: Georgia, "Times New Roman", serif; font-style: italic; color: var(--muted); font-size: 14px;
+  display: grid; place-items: center;
+}
+.speech {
+  padding: 10px 12px; font-size: 15.5px; line-height: 1.65;
+  min-height: calc(1.65em * 3 + 20px);
+  display: flex; align-items: center;
+}
+
+/* stage */
+.stage {
+  position: relative; display: grid; place-items: center;
+  perspective: 1000px; touch-action: none; user-select: none; -webkit-user-select: none;
+  min-height: 0;
+}
+.deck, .card { width: var(--card-w); height: calc(var(--card-w) * 1.22); grid-area: 1 / 1; }
+.deck {
+  transform: translate(5px, 6px);
+  background: var(--excel); border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(0,0,0,.15);
+}
+.card {
+  position: relative; transform-style: preserve-3d; cursor: grab;
+  will-change: transform;
+}
+.card:active { cursor: grabbing; }
+.face {
+  position: absolute; inset: 0; border-radius: 10px; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.front {
+  background: #fff; border: 1px solid #c9d0ca;
+  box-shadow: 0 10px 24px -10px rgba(20,40,30,.35), 0 2px 4px rgba(20,40,30,.1);
+  display: grid; grid-template-rows: auto 1fr auto; padding: 14px 16px 16px;
+}
+.back {
+  transform: rotateY(180deg);
+  background-color: var(--excel);
+  background-image:
+    linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+  display: grid; place-items: center;
+}
+.back span {
+  color: #fff; font-family: var(--font-display); font-size: calc(var(--card-w) * .13);
+  border: 3px double #fff; padding: 4px 12px; transform: rotate(-8deg); letter-spacing: .1em;
+}
+.org { font-size: 11px; color: var(--muted); line-height: 1.4; padding-right: 56px; }
+.urgent {
+  position: absolute; top: 10px; right: 10px;
+  font-family: var(--font-display); font-size: 15px; letter-spacing: .1em; line-height: 1;
+  color: var(--shu); border: 2px solid var(--shu); padding: 5px 6px 4px 8px;
+  transform: rotate(6deg); mix-blend-mode: multiply;
+}
+.urgent.phase { color: var(--excel); border-color: var(--excel); transform: rotate(-4deg); font-size: 13px; }
+.urgent[hidden] { display: none; }
+.formula.urgent-line { border-color: var(--shu); box-shadow: inset 3px 0 0 var(--shu); }
+.mark {
+  align-self: center; justify-self: center;
+  width: calc(var(--card-w) * .48); aspect-ratio: 1; border-radius: 6px;
+  display: grid; place-items: center; color: #fff;
+  font-family: var(--font-display); font-size: calc(var(--card-w) * .3); line-height: 1;
+}
+.person { display: grid; gap: 2px; border-top: 1px solid #e3e7e3; padding-top: 10px; }
+.ptitle { font-size: 12px; color: var(--muted); min-height: 1em; }
+.pname { font-family: var(--font-doc); font-weight: 800; font-size: calc(var(--card-w) * .11); letter-spacing: .12em; }
+
+.band {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 2;
+  padding: 12px 14px; min-height: 64px;
+  background: var(--ink); color: #fff;
+  font-weight: 700; font-size: 15px; line-height: 1.45;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  opacity: 0; transition: opacity .12s;
+  pointer-events: none; text-wrap: balance;
+}
+.stamp {
+  --s: calc(var(--card-w) * .36);
+  position: absolute; right: 12%; bottom: 16%; z-index: 3;
+  width: var(--s); height: var(--s);
+  border: 4px solid var(--shu); border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--shu); font-family: var(--font-doc); font-weight: 800;
+  font-size: calc(var(--s) * .32); line-height: 1; writing-mode: vertical-rl;
+  mix-blend-mode: multiply; pointer-events: none;
+  opacity: 0; transform: rotate(-14deg) scale(1.9);
+}
+.stamp.on { opacity: .92; transform: rotate(-14deg) scale(1); transition: transform .13s cubic-bezier(.2,.9,.3,1.4), opacity .08s; }
+
+.card.nudge { animation: nudge 2.4s ease-in-out .6s 2; }
+@keyframes nudge {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: translateX(-14px) rotate(-3deg); }
+  45% { transform: translateX(14px) rotate(3deg); }
+  65% { transform: rotate(0); }
+}
+
+/* controls */
+.controls {
+  display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 8px;
+  padding: 6px 16px 10px;
+}
+.pick {
+  width: 48px; height: 40px; border: 1px solid #b9c2bb; background: #fff; border-radius: 4px;
+  font-size: 14px; cursor: pointer;
+}
+.pick:hover { border-color: var(--excel); }
+.pick[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.hint { text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; text-wrap: balance; }
+.hint.win { color: var(--ink); font-weight: 700; font-size: 12.5px; }
+
+/* sheet tabs */
+.tabs {
+  display: flex; align-items: stretch; gap: 0;
+  border-top: 1px solid #c9d0ca; background: #eef1ec; font-size: 12px;
+}
+.tab {
+  padding: 8px 16px; border: 0; border-right: 1px solid #d3d9d4; background: transparent; cursor: pointer;
+  color: var(--muted);
+}
+.tab[aria-selected="true"] {
+  background: #fff; color: var(--excel); font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--excel);
+}
+.tabs .status { margin-left: auto; padding: 8px 16px; color: var(--muted); align-self: center; font-variant-numeric: tabular-nums; }
+
+/* ending: 辞令 */
+.app > *, .game > * { grid-column: 1; }
+.filebar { grid-row: 1; } .pmrow { grid-row: 2; } .phases { grid-row: 3; } .stats { grid-row: 4; } .formula { grid-row: 5; }
+.stage { grid-row: 6; } .controls { grid-row: 7; } .tabs { grid-row: 8; }
+.overlay {
+  grid-row: 2 / 8; grid-column: 1; z-index: 10; min-height: 0;
+  display: none; place-items: center; padding: 16px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  backdrop-filter: blur(1.5px);
+}
+.overlay.show { display: grid; }
+.jirei {
+  width: min(380px, 100%); max-height: 100%; overflow: auto;
+  background: #fff; border: 1px solid #bfc6c0; outline: 4px double #d6dbd6; outline-offset: -10px;
+  padding: 28px 26px 22px; display: grid; gap: 14px;
+  box-shadow: 0 18px 40px -18px rgba(20,40,30,.45);
+  font-family: var(--font-doc);
+  animation: rise .45s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+.jirei h2 { margin: 0; text-align: center; font-weight: 800; font-size: 28px; letter-spacing: .6em; text-indent: .6em; }
+.jirei .to { font-weight: 800; font-size: 19px; }
+.jirei .body { font-weight: 600; font-size: 15px; line-height: 1.9; }
+.reason {
+  justify-self: center; margin: 4px 0;
+  font-family: var(--font-display); color: var(--shu); font-size: 26px; letter-spacing: .06em;
+  border: 3px solid var(--shu); padding: 4px 14px; transform: rotate(-6deg);
+  mix-blend-mode: multiply; text-wrap: balance; text-align: center;
+  animation: thunk .28s cubic-bezier(.2,.9,.3,1.3) .25s both;
+}
+.reason.ok { color: var(--excel); border-color: var(--excel); }
+@keyframes thunk { from { transform: rotate(-6deg) scale(1.8); opacity: 0; } }
+.story { font-family: var(--font-body); font-size: 14px; line-height: 1.75; margin: 0; }
+.note { margin: 0; font-family: var(--font-body); font-size: 14px; line-height: 1.7; font-weight: 700; border-left: 3px solid var(--shu); padding-left: 10px; }
+.note:empty { display: none; }
+.score {
+  display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+  border-top: 1px solid #e3e7e3; padding-top: 12px; font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.score b { font-size: 22px; }
+.score span { font-size: 12px; color: var(--muted); }
+.signoff { text-align: right; font-size: 12px; color: var(--muted); font-weight: 600; }
+.next {
+  justify-self: stretch; padding: 12px 16px; border: 0; border-radius: 4px; cursor: pointer;
+  background: var(--excel); color: #fff; font-family: var(--font-body); font-weight: 700; font-size: 15px;
+}
+.next:hover { background: color-mix(in srgb, var(--excel) 85%, black); }
+
+/* history sheet */
+.game { display: contents; }
+.history { display: none; grid-row: 2 / 8; overflow: auto; padding: 14px 16px 20px; }
+.app.show-history .game { display: none; }
+.app.show-history .history { display: block; }
+.app.show-history .overlay { display: none; }
+.history h2 { font-size: 15px; margin: 0 0 10px; }
+.history p { font-size: 12px; color: var(--muted); margin: 10px 0 0; line-height: 1.6; }
+table { border-collapse: collapse; width: 100%; background: #fff; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid #c9d0ca; padding: 6px 8px; text-align: left; white-space: nowrap; }
+th { background: #eef1ec; font-weight: 700; font-size: 12px; }
+td.num { text-align: right; }
+tr.current td { background: #f3faf5; }
+tr.best td:nth-child(4) { color: var(--excel); font-weight: 700; }
+.tablewrap { overflow-x: auto; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-height: 640px) {
+  .speech { font-size: 14.5px; min-height: calc(1.6em * 3 + 16px); padding: 8px 10px; }
+  .tile { height: 46px; }
+  .pmrow { padding-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="filebar"><span class="x" aria-hidden="true">X</span><span class="name">新人なのにPMを任された_v0.1.xlsx</span></div>
+
+  <div class="game">
+    <div class="pmrow">
+      <span class="seal" id="seal" aria-hidden="true">鈴木</span>
+      <div class="who"><span class="gen" id="gen">第1代PM</span><span class="nm" id="pmname">鈴木</span></div>
+      <div class="when"><span class="date" id="date">2026年4月1日</span><span class="tenure" id="tenure">稼働 0ヶ月</span></div>
+    </div>
+
+    <div class="phases" id="phases" role="img" aria-label="工程"></div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="formula" id="formula">
+      <div class="namebox" id="namebox">黒田</div>
+      <div class="fx" aria-hidden="true">fx</div>
+      <div class="speech" id="speech" aria-live="polite"></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="deck" aria-hidden="true"></div>
+      <div class="card" id="card" role="group" aria-roledescription="カード">
+        <div class="face front">
+          <div class="org" id="org"></div>
+          <span class="urgent" id="urgent" hidden>至急</span>
+          <div class="mark" id="mark"></div>
+          <div class="person"><span class="ptitle" id="ptitle"></span><span class="pname" id="pname"></span></div>
+        </div>
+        <div class="face back" aria-hidden="true"><span>社外秘</span></div>
+        <div class="band" id="band" aria-hidden="true"></div>
+        <div class="stamp" id="stamp" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="pick" id="pickL" type="button" aria-pressed="false" aria-label="左の選択肢">◀</button>
+      <div class="hint" id="hint"></div>
+      <button class="pick" id="pickR" type="button" aria-pressed="false" aria-label="右の選択肢">▶</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="jireiTitle">
+    <div class="jirei">
+      <h2 id="jireiTitle">辞令</h2>
+      <div class="to" id="jTo"></div>
+      <div class="body" id="jBody"></div>
+      <div class="reason" id="jReason"></div>
+      <p class="note" id="jNote"></p>
+    <p class="story" id="jStory"></p>
+      <div class="score"><b id="jScore"></b><span id="jBest"></span></div>
+      <div class="signoff">株式会社ニホンSI ソリューション本部長</div>
+      <button class="next" id="nextBtn" type="button">後任者に引き継ぐ</button>
+    </div>
+  </div>
+
+  <section class="history" id="history" aria-labelledby="histTitle">
+    <h2 id="histTitle">歴代PM一覧</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>代</th><th>氏名</th><th>着任日</th><th>稼働</th><th>検収</th><th>退任理由</th></tr></thead>
+      <tbody id="histBody"></tbody>
+    </table></div>
+    <p>この案件のPMは、あなたで何人目でしょうか。</p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="シート">
+    <button class="tab" role="tab" id="tabGame" aria-selected="true" type="button">案件</button>
+    <button class="tab" role="tab" id="tabHist" aria-selected="false" type="button">歴代PM</button>
+    <span class="status" id="status"></span>
+  </nav>
+  <div class="sr" id="live" aria-live="assertive"></div>
+</div>
+
+<script type="application/json" id="cards-data">
+{
+ "meta": {
+  "title": "新人なのに、PMを任された",
+  "version": "0.2.0",
+  "startDate": "2026-04-01",
+  "daysPerCard": 7,
+  "cooldown": 5,
+  "danger": {"low": 15, "high": 85},
+  "phases": [
+   {"key": "seiji", "label": "社内調整", "short": "調整", "cards": 3, "exclusive": true},
+   {"key": "youken", "label": "要件定義", "short": "要件", "cards": 7, "gate": "juchu"},
+   {"key": "sekkei", "label": "設計", "short": "設計", "cards": 8, "gate": "sk_gate", "scale": 1.1},
+   {"key": "seizou", "label": "製造", "short": "製造", "cards": 9, "gate": "sz_gate", "scale": 1.25},
+   {"key": "test", "label": "テスト", "short": "テスト", "cards": 8, "gate": "evidence", "scale": 1.4},
+   {"key": "release", "label": "リリース", "short": "本番", "cards": 6, "gate": "rl_gate", "scale": 1.5}
+  ]
+ },
+ "stats": [{"key": "customer", "label": "顧客"}, {"key": "budget", "label": "予算"}, {"key": "team", "label": "現場"}, {"key": "me", "label": "自分"}],
+ "endings": {
+  "customer_low": {"title": "契約打ち切り", "text": "「来期からは、別のベンダーさんにお願いすることになりました」案件は他社へ移った。あなたが残した引継ぎ資料は、1枚だった。"},
+  "customer_high": {"title": "便利屋", "text": "「さすが！じゃあ、これもお願いできますよね？」お客様の信頼は厚い。追加要件は無限に増え、プロジェクトは炎上した。"},
+  "budget_low": {"title": "赤字撤退", "text": "案件は大幅な赤字に転落。あなたは32ページの損失報告書を書き上げ、プロジェクトから外された。"},
+  "budget_high": {"title": "単価カット", "text": "「この案件、利益出すぎじゃない？」次の見積もりは単価が3割下がった。そしてあなたは、もっと“厳しい”案件へ異動になった。"},
+  "team_low": {"title": "全員離脱", "text": "ある朝、チーム全員がチャットに「本日お休みをいただきます」と書き込んだ。誰も戻ってこなかった。"},
+  "team_high": {"title": "エース引き抜き", "text": "「あそこ、いいチームらしいよ」噂が広まり、エースから順に炎上PJへ引き抜かれた。残ったのは、あなたとExcelだけ。"},
+  "me_low": {"title": "過労ダウン", "text": "3徹目の朝、あなたは会議室で倒れた。目が覚めると、後任者が引継ぎ資料を探していた。"},
+  "me_high": {"title": "兼務", "text": "「最近、暇そうだね」部長の一言で、あなたは別の炎上PJを兼務することになった。"},
+  "complete": {"title": "検収完了", "success": true, "text": "お客様の検収印が押された。プロジェクトは、なんとか終わった。翌朝、部長から次の案件の資料がメールで届いた。"}
+ },
+ "characters": {
+  "kuroda": {"name": "黒田", "title": "部長", "org": "ニホンSI ソリューション本部", "mark": "部", "color": "#2e3d63"},
+  "eguchi": {"name": "江口", "title": "営業主任", "org": "ニホンSI 営業部", "mark": "営", "color": "#b8641c"},
+  "obayashi": {"name": "大林", "title": "情報システム課長", "org": "みらい物産株式会社", "mark": "客", "color": "#1f6f78"},
+  "tsuruta": {"name": "鶴田", "title": "事業本部長", "org": "みらい物産株式会社", "mark": "鶴", "color": "#7a5a1e"},
+  "nemoto": {"name": "根本", "title": "ベテランSE", "org": "有限会社ネモト電算（協力会社）", "mark": "協", "color": "#5b6b2a"},
+  "hori": {"name": "堀", "title": "テックリード", "org": "ニホンSI ソリューション本部", "mark": "技", "color": "#2f5f9e"},
+  "komatsu": {"name": "小松", "title": "新規参画メンバー", "org": "協力会社より", "mark": "新", "color": "#4a7d5c"},
+  "jinji": {"name": "労務課", "title": "", "org": "ニホンSI 人事部", "mark": "労", "color": "#5d5d66"},
+  "qa": {"name": "品質保証部", "title": "", "org": "ニホンSI", "mark": "品", "color": "#6a3f73"},
+  "haha": {"name": "母", "title": "", "org": "LINE", "mark": "母", "color": "#b0475b"},
+  "sangyoui": {"name": "産業医", "title": "", "org": "ニホンSI 健康管理室", "mark": "医", "color": "#2f7d6d"},
+  "saeki": {"name": "佐伯", "title": "課長", "org": "ニホンSI ソリューション本部", "mark": "課", "color": "#4b4f7a"},
+  "makabe": {"name": "真壁", "title": "同期", "org": "ニホンSI ソリューション本部", "mark": "同", "color": "#8a5a83"},
+  "kanda": {"name": "神田", "title": "別PJのPM", "org": "ニホンSI ソリューション本部", "mark": "先", "color": "#6b4e2e"}
+ },
+ "cards": [
+  {"id": "intro", "start": "first", "speaker": "kuroda", "text": "4月1日付で、君をみらい物産さんの案件のPMに任命する。前のPM？ああ、彼は……色々あってね。", "left": {"label": "え、私まだ新人ですよ？", "effects": {"me": 5}}, "right": {"label": "精一杯がんばります！", "effects": {"customer": 5, "me": -5}}},
+  {"id": "intro_next", "start": "next", "speaker": "kuroda", "text": "今日から君がPMだ。前任の{prev}くん？ああ、引継ぎ資料はこれ。1枚ね。", "left": {"label": "1枚……ですか？", "effects": {"me": -5}}, "right": {"label": "十分です（裏も白紙だ）", "effects": {"team": 5}}},
+  {"id": "intro_project", "start": "project", "speaker": "kuroda", "text": "検収おつかれさま。休み？ああ、次の案件が落ち着いたらね。", "left": {"label": "……はい", "effects": {"team": 5, "me": -5}}, "right": {"label": "有給、今申請しますね", "effects": {"me": 5}}},
+  {"id": "pol_saeki", "phases": ["seiji"], "once": true, "speaker": "saeki", "text": "部長が君を推したんだってね。僕は何も聞いてなかったけど。……まあ、何かあったら“まず”僕に相談してね。", "left": {"label": "はい、まず課長にご相談します", "effects": {"team": -5, "me": -5}}, "right": {"label": "部長に直接報告するよう言われてまして", "effects": {"me": 5}, "set": ["kacho_enemy"]}},
+  {"id": "pol_douki", "phases": ["seiji"], "once": true, "speaker": "makabe", "text": "PM任命おめでとう！……そういえば課長、君のこと『まだ早い』って言ってたよ。あ、気にしないでね。", "left": {"label": "教えてくれてありがとう", "effects": {"team": 5, "me": -10}}, "right": {"label": "へえ。課長、他には何て？", "effects": {"team": -5, "me": 5}}},
+  {"id": "pol_kanda", "phases": ["seiji"], "once": true, "speaker": "kanda", "text": "新しい案件、堀くんがメンバーなんだって？いいなあ。うちのPJ、ちょうどJavaができる人が足りなくてさ……。", "left": {"label": "堀さんは渡しませんよ", "effects": {"team": 10, "me": -5}}, "right": {"label": "まあ、状況次第ですね", "effects": {"me": 5}, "set": ["hori_target"]}},
+  {"id": "pol_room", "phases": ["seiji"], "once": true, "speaker": "eguchi", "text": "第3会議室、毎週月曜10時は営業部の定例で押さえてるんで。PMさんの定例は、別の部屋でお願いしますね。", "left": {"label": "じゃあ、うちは朝8時からやります", "effects": {"team": -10, "me": 5}}, "right": {"label": "部長に相談して、取り返します", "effects": {"team": 5, "me": -10}}},
+  {"id": "pol_nomikai", "phases": ["seiji"], "once": true, "speaker": "kuroda", "text": "今夜の飲み会、もちろん来るよね？専務も来るから。席は専務の隣、空けといたよ。", "left": {"label": "すみません、今日はちょっと……", "effects": {"budget": -5, "me": 10}}, "right": {"label": "喜んで！", "effects": {"budget": 5, "me": -10}}},
+  {"id": "pol_zennin", "phases": ["seiji"], "once": true, "speaker": "makabe", "text": "前のPMさん、辞めたんじゃなくて“飛ばされた”らしいよ。誰にとは言わないけど……最近、課長の機嫌いいよね。", "left": {"label": "聞かなかったことにする", "effects": {"team": 5, "me": -5}}, "right": {"label": "……詳しく聞かせて", "effects": {"team": -5, "me": 5}, "set": ["kacho_enemy"]}},
+  {"id": "juchu", "speaker": "eguchi", "text": "PMさん、朗報です！みらい物産さん、受注しました！納期は3月末で確定です。要件はこれから決めましょう！", "left": {"label": "納期を交渉し直してください", "effects": {"customer": -15, "team": 5}}, "right": {"label": "……やるしかないですね", "effects": {"customer": 10, "budget": 10, "team": -10, "me": -5}}, "once": true, "chain": true, "phases": ["youken"]},
+  {"id": "yk_split", "phases": ["youken"], "once": true, "weight": 2, "speaker": "obayashi", "text": "現場の部長が『今のExcel運用のままでいい』って言ってまして……。要件、情シスと現場のどっちに合わせます？", "left": {"label": "情シスさんの方針で進めます", "effects": {"customer": 10, "me": 5}, "set": ["genba_angry"]}, "right": {"label": "現場の方に直接ヒアリングさせてください", "effects": {"customer": -5, "team": 5, "me": -10}}},
+  {"id": "yk_estimate", "phases": ["youken"], "once": true, "weight": 2, "speaker": "eguchi", "text": "見積もり、もうちょっと削れません？お客さんの予算が先に決まってるらしくて。", "left": {"label": "これ以上は削れません", "effects": {"customer": -10, "budget": 10}}, "right": {"label": "……テスト工数を削ります", "effects": {"customer": 10, "budget": -5}, "set": ["test_cut"]}},
+  {"id": "golf_ai", "speaker": "eguchi", "text": "お客さんとゴルフ行ってきました！ついでに「AIも入れます」って言っちゃいました。できますよね、AI？", "left": {"label": "AIで何をするんですか？", "effects": {"customer": -5, "team": 5}}, "right": {"label": "……生成AIを繋げば、なんとか", "effects": {"customer": 10, "budget": 10, "team": -10}}, "once": true, "phases": ["youken", "sekkei"], "weight": 2},
+  {"id": "minutes", "speaker": "obayashi", "text": "議事録まだですか？“言った言わない”にならないよう、一言一句残してくださいね。", "left": {"label": "決定事項だけまとめます", "effects": {"customer": -5, "me": 10}}, "right": {"label": "一言一句、書き起こします", "effects": {"customer": 10, "me": -10}}, "phases": ["youken", "sekkei", "test"]},
+  {"id": "sk_gate", "phases": ["sekkei"], "chain": true, "once": true, "speaker": "obayashi", "text": "要件定義書、承認いただきました！ハンコは押してもらいましたけど、中身はまだ読んでないそうです。", "left": {"label": "……読んでいただくよう、お願いします", "effects": {"customer": -5, "me": -5}}, "right": {"label": "（ハンコさえあれば、こっちのものだ）", "effects": {"me": 5}, "set": ["unread_spec"]}},
+  {"id": "button", "speaker": "obayashi", "text": "このボタン、もう少し大きくなりません？色も変えたいな。あ、これって仕様変更じゃないですよね？", "left": {"label": "仕様変更です。お見積もりします", "effects": {"customer": -10, "budget": 10}}, "right": {"label": "軽微な修正なので対応します", "effects": {"customer": 10, "budget": -5, "team": -5}, "set": ["keibi"]}, "once": true, "phases": ["sekkei", "test"], "weight": 2},
+  {"id": "keibi_again", "requires": ["keibi"], "weight": 3, "speaker": "obayashi", "text": "前のボタン、“軽微”で対応してくれましたよね？今回の画面追加も、まあ“軽微”ですよね？", "left": {"label": "さすがに今回は別料金です", "effects": {"customer": -15, "budget": 10}, "clear": ["keibi"]}, "right": {"label": "……軽微です", "effects": {"customer": 15, "budget": -15, "team": -10}}, "once": true, "phases": ["sekkei", "seizou", "test"]},
+  {"id": "tsuru", "speaker": "tsuruta", "text": "要件はもう固まったんだっけ？悪いけど、全部スマホ対応で。若い社員がそう言うんだよ。", "left": {"label": "要件定義からやり直しになります", "effects": {"customer": -10, "budget": 10, "team": 5}}, "right": {"label": "承知しました！", "effects": {"customer": 15, "budget": -15, "team": -10}}, "once": true, "phases": ["sekkei", "seizou"], "weight": 2},
+  {"id": "no_comment", "speaker": "nemoto", "text": "現行システムのコード、コメントが一行もないですね。あ、一行だけありました。『いつか直す』", "left": {"label": "動いてるなら触らないでください", "effects": {"budget": 10, "team": -5, "me": 5}, "set": ["debt"]}, "right": {"label": "リファクタリングしましょう", "effects": {"budget": -15, "team": 10}}, "once": true, "phases": ["sekkei", "seizou"], "weight": 2},
+  {"id": "sk_review", "phases": ["sekkei"], "once": true, "weight": 2, "speaker": "qa", "text": "基本設計書のレビュー結果です。指摘は312件。うち半分は“てにをは”です。", "left": {"label": "全部直します", "effects": {"team": -10, "me": -5}}, "right": {"label": "てにをは以外を直します", "effects": {"budget": -5, "team": 5}, "result": "品質保証部の評価欄に「非協力的」と書かれた"}},
+  {"id": "saeki_review", "requires": ["kacho_enemy"], "phases": ["sekkei", "test"], "once": true, "weight": 3, "speaker": "saeki", "text": "君の案件のレビュー、品質保証部に“しっかり”見てもらうよう頼んでおいたから。", "left": {"label": "お気遣い、ありがとうございます……", "effects": {"team": -10, "me": -10}, "clear": ["kacho_enemy"]}, "right": {"label": "では、課長も承認者に入っていただけますか", "effects": {"budget": -5, "me": -5}, "clear": ["kacho_enemy"], "result": "課長が承認者に入った途端、指摘は半分になった"}},
+  {"id": "sz_gate", "phases": ["seizou"], "chain": true, "once": true, "speaker": "hori", "text": "詳細設計、なんとか終わりました。明日から製造です。……ただ、設計書と画面がもう合ってないんですけど。", "left": {"label": "設計書を直してから作ろう", "effects": {"budget": -10, "team": 5}}, "right": {"label": "作ったものが正、で行こう", "effects": {"budget": 5, "team": -5}, "set": ["debt"]}},
+  {"id": "sz_java", "phases": ["seizou"], "once": true, "weight": 2, "speaker": "hori", "text": "お客様の本番環境、Javaが8までしか使えないそうです。2026年なのに。", "left": {"label": "8で書こう", "effects": {"budget": 5, "team": -10}}, "right": {"label": "環境の更新をご提案しよう", "effects": {"customer": -10, "budget": 10}}},
+  {"id": "impossible", "speaker": "hori", "text": "正直に言います。このスケジュール、どう見ても無理です。", "left": {"label": "人を増やそう", "effects": {"budget": -15, "team": 10}, "set": ["new_member"]}, "right": {"label": "気合いで乗り切ろう", "effects": {"customer": 5, "budget": 5, "team": -15, "me": -5}}, "excludes": ["komatsu"], "phases": ["sekkei", "seizou", "test"], "weight": 2},
+  {"id": "unit_price", "speaker": "nemoto", "text": "来月から単価を上げてもらえないなら、うちは手を引きます。他からも声がかかってるんで。", "left": {"label": "予算がなくて……", "effects": {"budget": 10, "team": -15}}, "right": {"label": "上と掛け合います", "effects": {"budget": -15, "team": 10}}, "once": true, "phases": ["seizou", "test"], "weight": 2},
+  {"id": "hori_taken", "requires": ["hori_target"], "phases": ["seizou", "test"], "once": true, "weight": 3, "speaker": "kanda", "text": "堀くん、来月からうちのPJに正式異動ね。部長のハンコはもうもらったから。", "left": {"label": "聞いてません！", "effects": {"team": -10, "me": -10}, "clear": ["hori_target"], "result": "抗議は通らなかった。堀さんの席に、観葉植物が置かれた"}, "right": {"label": "……引継ぎだけはお願いします", "effects": {"budget": 10, "team": -20}, "clear": ["hori_target"], "result": "堀さんの引継ぎ資料は、ちゃんと30ページあった"}},
+  {"id": "evidence", "speaker": "qa", "text": "結合テストを開始します。エビデンスは全画面のスクリーンショットをExcelに貼ってください。1ケース1シートで。", "left": {"label": "ログで代替できませんか？", "effects": {"customer": -5, "team": 10, "me": 5}}, "right": {"label": "承知しました（約3,000シート）", "effects": {"customer": 5, "team": -15}}, "once": true, "chain": true, "phases": ["test"]},
+  {"id": "ts_cut", "requires": ["test_cut"], "phases": ["test"], "once": true, "weight": 3, "speaker": "qa", "text": "見積もりの段階でテスト工数が削られてたので、ケースが半分しか消化できてません。", "left": {"label": "残りはリリース後に", "effects": {"customer": 5, "me": 5}, "set": ["debt"], "clear": ["test_cut"]}, "right": {"label": "土日で全部やります", "effects": {"team": -15, "me": -10}, "clear": ["test_cut"]}},
+  {"id": "ts_spec", "phases": ["test"], "once": true, "weight": 2, "speaker": "obayashi", "text": "これって、仕様ですか？バグですか？", "left": {"label": "仕様です", "effects": {"customer": -10, "budget": 5}}, "right": {"label": "バグです。直します", "effects": {"customer": 5, "budget": -5, "team": -5}}},
+  {"id": "uat_genba", "requires": ["genba_angry"], "phases": ["test", "release"], "once": true, "weight": 3, "speaker": "tsuruta", "text": "現場から苦情が来てるよ。『こんな画面、誰が使うんだ』ってさ。", "left": {"label": "操作研修を開かせてください", "effects": {"customer": 5, "me": -10}, "clear": ["genba_angry"]}, "right": {"label": "要件定義の議事録をご確認ください", "effects": {"customer": -15, "me": 5}, "clear": ["genba_angry"]}},
+  {"id": "uat_unread", "requires": ["unread_spec"], "phases": ["test"], "once": true, "weight": 3, "speaker": "obayashi", "text": "この仕様、うちの部長が『聞いてない』って言ってるんですけど……。", "left": {"label": "承認印のある要件定義書がこちらです", "effects": {"customer": -15, "budget": 5}, "clear": ["unread_spec"], "result": "ハンコは本物だった。部長の機嫌は、二度と戻らなかった"}, "right": {"label": "……修正します", "effects": {"customer": 5, "budget": -15, "team": -5}, "clear": ["unread_spec"]}},
+  {"id": "rl_gate", "phases": ["release"], "chain": true, "once": true, "speaker": "kuroda", "text": "リリース判定会議だ。残バグは23件。……で、Goでいいよね？", "left": {"label": "延期を提案します", "effects": {"customer": -15, "team": 10}}, "right": {"label": "Goで", "effects": {"customer": 10, "team": -5}, "set": ["debt"]}},
+  {"id": "rl_night", "phases": ["release"], "once": true, "weight": 2, "speaker": "hori", "text": "リリース当日、深夜2時です。……切り戻し手順書、誰か読みました？", "left": {"label": "今から全員で読もう", "effects": {"team": -10, "me": -10}}, "right": {"label": "切り戻さなければ問題ない", "gamble": {"chance": 0.6, "win": {"me": 5}, "lose": {"customer": -20, "me": -10}, "winNote": "朝6時、リリースは無事に終わった。手順書は誰も読まなかった", "loseNote": "切り戻しが必要になった。手順書の3ページ目は白紙だった"}}},
+  {"id": "rl_white", "phases": ["release"], "once": true, "weight": 2, "speaker": "obayashi", "text": "本番稼働初日なんですが……画面が真っ白だって、現場から電話が鳴りやまなくて。", "left": {"label": "すぐに伺います", "effects": {"customer": 10, "me": -15}}, "right": {"label": "ブラウザのキャッシュを消していただけますか", "gamble": {"chance": 0.5, "win": {"customer": 5}, "lose": {"customer": -20}, "winNote": "キャッシュを消したら直った。原因は誰にもわからない", "loseNote": "キャッシュを消しても、画面は白いままだった"}}},
+  {"id": "incident", "requires": ["debt"], "weight": 3, "speaker": "hori", "text": "本番障害です。原因は……例の『いつか直す』の箇所でした。", "left": {"label": "お客様には「調査中」で", "effects": {"customer": -15, "me": 10}}, "right": {"label": "今夜中に直そう", "effects": {"customer": 5, "team": -10, "me": -15}, "clear": ["debt"]}, "phases": ["release"]},
+  {"id": "friday", "speaker": "hori", "text": "金曜の18時ですが、テスト環境が落ちました。直すなら土曜出勤ですね。", "left": {"label": "月曜でいい。今日は帰ろう", "effects": {"customer": -5, "team": 10, "me": 10}}, "right": {"label": "今日中に直そう", "effects": {"customer": 5, "team": -5, "me": -10}}},
+  {"id": "blue_report", "speaker": "kuroda", "text": "今月の進捗報告、全部“青”にしといてくれる？赤だと上がうるさいんだよ。", "left": {"label": "実態どおり“赤”で出します", "effects": {"team": 10, "me": -5}}, "right": {"label": "……“青”で出します", "effects": {"team": -5, "me": 10}, "set": ["fake_blue"]}},
+  {"id": "sudden_red", "requires": ["fake_blue"], "weight": 3, "speaker": "kuroda", "text": "ちょっと！なんで急に“真っ赤”なの？先月まで全部“青”だったよね？", "left": {"label": "部長が青にしろって……", "effects": {"team": 5, "me": -15}, "clear": ["fake_blue"]}, "right": {"label": "私の管理不足です", "effects": {"budget": -10}, "clear": ["fake_blue"]}},
+  {"id": "mom", "speaker": "haha", "text": "ちゃんと寝てる？次の連休くらいは帰ってこれるの？", "left": {"label": "ごめん、リリース前だから", "effects": {"customer": 5, "me": -10}}, "right": {"label": "有給取って帰るよ", "effects": {"customer": -5, "me": 15}}},
+  {"id": "saburoku", "speaker": "jinji", "text": "チーム内で、今月の残業が上限を超えそうな方が3名います。36協定はご存知ですよね？", "left": {"label": "全員、今日は定時で帰そう", "effects": {"customer": -5, "team": 10, "me": 5}}, "right": {"label": "残りは私が巻き取ります", "effects": {"team": 5, "me": -15}}},
+  {"id": "brooks", "requires": ["new_member"], "weight": 3, "speaker": "komatsu", "text": "本日から参画します、小松です！Javaは研修でちょっとだけ触りました！", "left": {"label": "まずは仕様書を読んでください", "effects": {"budget": -10, "team": 5}, "set": ["komatsu"], "clear": ["new_member"]}, "right": {"label": "さっそく本番作業をお願いします", "effects": {"me": 10}, "set": ["komatsu", "komatsu_prod"], "clear": ["new_member"]}, "excludes": ["komatsu", "komatsu_left"], "once": true},
+  {"id": "komatsu_delete", "requires": ["komatsu", "komatsu_prod"], "weight": 3, "speaker": "komatsu", "text": "すみません……本番DBでDELETE文を流しちゃいました。WHERE句、つけ忘れてました。", "left": {"label": "バックアップから戻そう。今夜中に", "effects": {"team": -10, "me": -15}, "clear": ["komatsu_prod"]}, "right": {"label": "お客様に正直に報告しよう", "effects": {"customer": -15, "team": 5}, "clear": ["komatsu_prod"]}, "once": true},
+  {"id": "komatsu_yoshinani", "requires": ["komatsu"], "weight": 2, "speaker": "komatsu", "text": "PMさん、質問いいですか？お客様が「そこはよしなに」って言ってたんですけど、“よしなに”ってどういう意味ですか？", "left": {"label": "いい感じに、って意味だよ", "effects": {"team": -5, "me": 5}}, "right": {"label": "……実は私にもわからない。確認しよう", "effects": {"customer": -5, "team": 10}}, "once": true},
+  {"id": "komatsu_fixed", "requires": ["komatsu", "debt"], "weight": 2, "speaker": "komatsu", "text": "前任者の『いつか直す』、僕が直しておきました！あ、テストはまだです！", "left": {"label": "すぐ元に戻して", "effects": {"team": -5, "me": -5}}, "right": {"label": "……一緒にテストしよう", "effects": {"team": 10, "me": -10}, "clear": ["debt"]}, "once": true},
+  {"id": "komatsu_talk", "requires": ["komatsu"], "weight": 1, "speaker": "komatsu", "text": "PMさん、ちょっとお話があるんですけど……今、お時間いいですか？", "left": {"label": "ごめん、今バタバタしてて", "effects": {"me": 5}, "set": ["komatsu_quit", "komatsu_left"], "clear": ["komatsu", "komatsu_prod"]}, "right": {"label": "会議室、空いてるよ", "effects": {"me": -5}, "next": ["komatsu_meet_quit", "komatsu_meet_doc", "komatsu_meet_req"]}, "once": true},
+  {"id": "komatsu_meet_quit", "chain": true, "once": true, "speaker": "komatsu", "text": "（会議室にて）実は……転職しようか迷ってて。前の会社の先輩から、うちに来ないかって言われてるんです。", "left": {"label": "君の人生だから。応援するよ", "effects": {"team": -10, "me": 5}, "set": ["komatsu_left"], "clear": ["komatsu", "komatsu_prod"], "result": "翌月、小松くんは笑顔で辞めていった。引継ぎ資料を3枚も残して"}, "right": {"label": "この案件が落ち着くまで、もう少しだけ頼めないかな", "effects": {"team": 5, "me": -10}, "result": "「……わかりました。もう少しだけ、頑張ってみます」"}},
+  {"id": "komatsu_meet_doc", "chain": true, "once": true, "speaker": "komatsu", "text": "（会議室にて）実は……前任のPMさんから、引継ぎ資料の“2枚目”を預かってまして。", "left": {"label": "なんで今まで黙ってたの！？", "effects": {"team": -10}, "result": "「渡すタイミングがわからなくて……」小松くんは小さくなった"}, "right": {"label": "……すぐ読ませて", "effects": {"budget": 5, "me": -5}, "result": "2枚目には『がんばって』とだけ書いてあった"}},
+  {"id": "komatsu_meet_req", "chain": true, "once": true, "speaker": "komatsu", "text": "（会議室にて）実は、お客様の現場の方とランチに行って、本当にほしい機能を聞いちゃいました。要件定義書と全然違うんです。", "left": {"label": "勝手にお客様と話さないで", "effects": {"team": -10, "me": 5}, "result": "小松くんは、それ以来お客様と話さなくなった"}, "right": {"label": "詳しく聞かせて", "effects": {"customer": 15, "budget": -10, "me": -5}, "result": "本当の要件は、要件定義書の3倍あった"}},
+  {"id": "komatsu_daikou", "requires": ["komatsu_quit"], "weight": 3, "speaker": "hori", "text": "小松くん、辞めるそうです。さっき退職代行の会社から電話がありました。", "left": {"label": "せめて引継ぎだけでも……", "effects": {"team": -10, "me": -5}, "clear": ["komatsu_quit"]}, "right": {"label": "……また人を探そう", "effects": {"budget": -10, "team": -5}, "clear": ["komatsu_quit"]}, "once": true},
+  {"id": "rescue", "speaker": "kuroda", "text": "別の炎上PJから応援要請が来てる。堀くんを1か月だけ貸してくれない？", "left": {"label": "うちも余裕ないです", "effects": {"team": 5, "me": -5}}, "right": {"label": "……1か月だけですよ", "effects": {"budget": 10, "team": -15}}, "phases": ["sekkei", "seizou", "test"]},
+  {"id": "red_customer_low", "danger": "customer_low", "weight": 8, "speaker": "tsuruta", "text": "来期の契約だけどね、他社さんとも比較させてもらうことにしたよ。コンペ、出てくれる？", "left": {"label": "コンペで真っ向勝負します", "gamble": {"chance": 0.5, "win": {"customer": 35}, "lose": {"customer": -50}, "winNote": "コンペに勝った。契約は継続だ", "loseNote": "コンペの結果、今回は他社さんにお願いすることになりました"}}, "right": {"label": "次期フェーズを無償でお付けします", "effects": {"customer": 30, "budget": -25}}, "cooldown": 10},
+  {"id": "red_customer_high", "danger": "customer_high", "weight": 8, "speaker": "obayashi", "text": "いつも本当に助かってます！社長が、他の部署のシステムも全部御社にお任せしたいって。", "left": {"label": "まずは契約範囲を文書で確認させてください", "effects": {"customer": -30, "budget": 5}}, "right": {"label": "喜んで！全部お引き受けします", "effects": {"customer": 20, "budget": 10}, "note": "社長の一声で、全社のシステムがあなたの担当になった。"}, "cooldown": 10},
+  {"id": "red_budget_low", "danger": "budget_low", "weight": 8, "speaker": "kuroda", "text": "この案件、このままだと赤字確定だね。……で、どうするの？", "left": {"label": "協力会社さんの単価を下げてもらいます", "effects": {"budget": 30, "team": -25}}, "right": {"label": "お客様に追加費用を交渉します", "gamble": {"chance": 0.5, "win": {"budget": 35}, "lose": {"budget": -50}, "winNote": "追加費用が通った。首の皮一枚つながった", "loseNote": "交渉の結果、むしろ減額されました"}}, "cooldown": 10},
+  {"id": "red_budget_high", "danger": "budget_high", "weight": 8, "speaker": "eguchi", "text": "PMさん、この案件めっちゃ利益出てますね！部長が「次の見積もりは単価下げられるな」って言ってましたよ。", "left": {"label": "余った分は予備費に入れておきます", "gamble": {"chance": 0.5, "win": {"budget": -35}, "lose": {"budget": 30}, "winNote": "予備費にうまく吸収できた。誰にも気づかれていない", "loseNote": "監査で予備費の中身を聞かれ、何も答えられなかった。"}}, "right": {"label": "利益はチームに還元します（打ち上げと新しいPC）", "effects": {"budget": -30, "team": 15}}, "cooldown": 10},
+  {"id": "red_team_low", "danger": "team_low", "weight": 8, "speaker": "hori", "text": "PMさん、正直に言います。チーム全員、今週で辞めるかどうか本気で迷ってます。", "left": {"label": "お客様に頭を下げて、納期を延ばしてもらう", "effects": {"customer": -25, "team": 30}}, "right": {"label": "全員で焼肉行こう！私のおごりで！", "gamble": {"chance": 0.5, "win": {"team": 35}, "lose": {"team": -50}, "winNote": "焼肉の帰り道、堀さんが少しだけ笑った", "loseNote": "「飲み会とか、そういうことじゃないんですよ」"}}, "cooldown": 10},
+  {"id": "red_team_high", "danger": "team_high", "weight": 8, "speaker": "kuroda", "text": "君のチーム、雰囲気いいらしいね。社内表彰に推薦しといたよ。人事部長も見学に来るって。", "left": {"label": "ありがとうございます！ぜひ", "effects": {"team": 20, "me": 5}, "note": "表彰式の最前列には、人事部長がメモを片手に座っていた。"}, "right": {"label": "表彰は辞退します。そっとしておいてください", "effects": {"team": -30, "me": 5}}, "cooldown": 10},
+  {"id": "red_me_low", "danger": "me_low", "weight": 8, "speaker": "sangyoui", "text": "最近の残業時間、ちょっと見過ごせない数字ですね。一度、しっかり休みませんか？", "left": {"label": "1週間、休みをもらいます", "effects": {"customer": -15, "team": -10, "me": 30}}, "right": {"label": "大丈夫です。エナジードリンクがあるので", "gamble": {"chance": 0.5, "win": {"me": 30}, "lose": {"me": -50}, "winNote": "なぜか元気になった。理由は考えないことにした", "loseNote": "3本目のエナジードリンクを開けたところで、記憶が途切れた。"}}, "cooldown": 10},
+  {"id": "red_me_high", "danger": "me_high", "weight": 8, "speaker": "kuroda", "text": "最近、毎日定時で帰ってるよね。余裕あるなら、ちょっと相談があるんだけど。", "left": {"label": "はい、何でしょう？", "effects": {"me": 20}, "note": "「はい、何でしょう？」と答えた3秒後、あなたは後悔した。"}, "right": {"label": "実は今、チームの残タスクを巻き取ってまして", "effects": {"team": 10, "me": -30}}, "cooldown": 10}
+ ]
+}
+</script>
+<script>
+// SIer game engine: pure logic, shared by the page and the balance simulator.
+(function (root) {
+  function createEngine(data, rng) {
+    rng = rng || Math.random;
+    const keys = data.stats.map(s => s.key);
+    const byId = Object.fromEntries(data.cards.map(c => [c.id, c]));
+    const phases = data.meta.phases || [{ key: 'all', cards: Infinity }];
+    const danger = data.meta.danger || { low: 15, high: 85 };
+    const startOf = kind => (data.cards.find(c => c.start === kind) || data.cards.find(c => c.start === 'first') || data.cards[0]).id;
+
+    // tag like "budget_low": is that stat currently in its red zone?
+    function inDanger(run, tag) {
+      const i = tag.lastIndexOf('_'), k = tag.slice(0, i), side = tag.slice(i + 1);
+      return side === 'low' ? run.stats[k] <= danger.low : run.stats[k] >= danger.high;
+    }
+    // later phases weigh more: every move is multiplied by the phase's scale (red-zone cards keep their numbers)
+    function scaleOf(run, card) {
+      if (!run || card.danger) return 1;
+      const ph = phases[run.phase];
+      return (ph && ph.scale) || 1;
+    }
+    const scaled = (v, s) => s === 1 ? v : Math.sign(v) * Math.round(Math.abs(v) * s / 5) * 5;
+    // biggest possible move per stat for one choice (gamble branches included) -> preview dots
+    function magnitudes(card, side, run) {
+      const ch = card[side], out = {}, s = scaleOf(run, card);
+      const branches = ch.gamble ? [ch.gamble.win || {}, ch.gamble.lose || {}] : [{}];
+      for (const k of keys) {
+        const base = (ch.effects || {})[k] || 0;
+        out[k] = Math.max(...branches.map(b => Math.abs(scaled(base + (b[k] || 0), s))));
+      }
+      return out;
+    }
+    // average outcome, used by the balance simulator
+    function expected(card, side, run) {
+      const ch = card[side], out = {}, s = scaleOf(run, card);
+      for (const k of keys) {
+        let v = (ch.effects || {})[k] || 0;
+        if (ch.gamble) { const p = ch.gamble.chance; v += p * ((ch.gamble.win || {})[k] || 0) + (1 - p) * ((ch.gamble.lose || {})[k] || 0); }
+        out[k] = v * s;
+      }
+      return out;
+    }
+
+    // mode: 'first' = new game, 'project' = same PM starts the next project,
+    // 'next' = a successor takes over the SAME project (phase, flags and used events carry over; stats reset)
+    function newRun(mode, prev) {
+      if (mode === true) mode = 'first';
+      if (mode === false) mode = 'next';
+      const stats = Object.fromEntries(keys.map(k => [k, 50]));
+      const run = { stats, flags: [], recent: [], seen: [], cards: 0, phase: 0, inPhase: 0, project: 1, current: startOf(mode) };
+      if (prev) run.project = prev.project || 1;
+      if (mode === 'project' && prev) run.project = (prev.project || 1) + 1;
+      if (mode === 'next' && prev) {
+        run.flags = (prev.flags || []).slice();
+        run.seen = (prev.seen || []).slice();
+        run.phase = prev.phase || 0;
+        run.inPhase = prev.inPhase || 0;
+      }
+      return run;
+    }
+
+    function phaseOk(run, c) {
+      const ph = phases[run.phase];
+      if (!ph) return true;
+      if (ph.exclusive) return (c.phases || []).includes(ph.key);
+      return !c.phases || c.phases.includes(ph.key);
+    }
+    function allowed(run, c) {
+      return (c.requires || []).every(f => run.flags.includes(f)) &&
+        !(c.excludes || []).some(f => run.flags.includes(f)) &&
+        (!c.danger || inDanger(run, c.danger)) &&
+        !(c.once && (run.seen || []).includes(c.id)) &&
+        phaseOk(run, c);
+    }
+    function eligible(run, cooldown, ignorePhase) {
+      return data.cards.filter(c => {
+        if (c.start || c.chain) return false;
+        if (!ignorePhase ? !allowed(run, c) : !(allowed({ ...run, phase: -1 }, c))) return false;
+        return !run.recent.slice(-(c.cooldown || cooldown)).includes(c.id);
+      });
+    }
+    function pick(pool) {
+      const total = pool.reduce((s, c) => s + (c.weight || 1), 0);
+      let r = rng() * total;
+      for (const c of pool) { r -= (c.weight || 1); if (r <= 0) return c.id; }
+      return pool[pool.length - 1].id;
+    }
+    function draw(run) {
+      let cd = data.meta.cooldown;
+      let pool = eligible(run, cd);
+      while (!pool.length && cd > 0) pool = eligible(run, --cd);
+      if (!pool.length) pool = eligible(run, 0, true);            // phase ran dry: anything allowed
+      if (!pool.length) pool = data.cards.filter(c => !c.start && !c.chain && !c.once && !c.requires && !c.danger);
+      return pick(pool);
+    }
+    // a choice or a phase gate can force what comes next; falls back to a normal draw
+    function follow(run, next) {
+      const pool = [].concat(next).map(id => byId[id]).filter(c => c && allowed(run, c));
+      return pool.length ? pick(pool) : draw(run);
+    }
+
+    // Returns { ending: key|null, delta, outcome: 'win'|'lose'|null, note (shown on the 辞令), result (shown under the next card), phaseChanged }
+    function choose(run, side) {
+      const card = byId[run.current];
+      const ch = card[side];
+      const fx = Object.assign({}, ch.effects || {});
+      let outcome = null, note = ch.note || null, result = ch.result || null;
+      if (ch.gamble) {
+        outcome = rng() < ch.gamble.chance ? 'win' : 'lose';
+        const g = ch.gamble[outcome] || {};
+        for (const k in g) fx[k] = (fx[k] || 0) + g[k];
+        note = result = ch.gamble[outcome + 'Note'] || null;
+      }
+      const delta = {}, s = scaleOf(run, card);
+      for (const k of keys) {
+        const d = scaled(fx[k] || 0, s);
+        if (d) { run.stats[k] = Math.max(0, Math.min(100, run.stats[k] + d)); delta[k] = d; }
+      }
+      for (const f of ch.set || []) if (!run.flags.includes(f)) run.flags.push(f);
+      run.flags = run.flags.filter(f => !(ch.clear || []).includes(f));
+      if (card.once) { run.seen = run.seen || []; if (!run.seen.includes(card.id)) run.seen.push(card.id); }
+      run.recent.push(card.id);
+      if (run.recent.length > 12) run.recent.shift();
+      run.cards++;
+      if (!card.start) run.inPhase = (run.inPhase || 0) + 1;
+
+      let ending = null, phaseChanged = false;
+      for (const k of keys) {
+        if (run.stats[k] <= 0) { ending = k + '_low'; break; }
+        if (run.stats[k] >= 100) { ending = k + '_high'; break; }
+      }
+      if (!ending) {
+        const ph = phases[run.phase];
+        if (ch.next) run.current = follow(run, ch.next);              // finish the scene before the phase moves on
+        else if (ph && run.inPhase >= ph.cards) {
+          if (run.phase >= phases.length - 1) ending = 'complete';
+          else {
+            run.phase++; run.inPhase = 0; phaseChanged = true;
+            const gate = phases[run.phase].gate;
+            run.current = gate ? follow(run, gate) : draw(run);
+          }
+        } else run.current = draw(run);
+      }
+      return { ending, delta, outcome, note: ending ? note : null, result: ending ? null : result, phaseChanged };
+    }
+
+    return { keys, byId, phases, newRun, draw, choose, magnitudes, expected, inDanger };
+  }
+  root.createEngine = createEngine;
+  if (typeof module !== 'undefined') module.exports = { createEngine };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  const DATA = JSON.parse(document.getElementById('cards-data').textContent);
+  const engine = createEngine(DATA);
+  const DANGER = DATA.meta.danger || { low: 15, high: 85 };
+  const META = DATA.meta, CH = DATA.characters, BY = engine.byId, KEYS = engine.keys;
+  const NAMES = ['鈴木','佐藤','高橋','田中','伊藤','渡辺','山本','中村','小林','加藤','吉田','山田','松本','井上','木村','清水','山口','池田','橋本','阿部','石川','前田','藤田','岡田','後藤','村上','近藤','石井','坂本','遠藤','青木','藤井','西村','福田','太田','三浦','藤原','岡本','中野','原田','小野','田村','竹内','和田','石田','上田','森田','柴田','酒井','工藤','横山','宮本','内田','高木','安藤'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const el = {
+    app: $('app'), seal: $('seal'), gen: $('gen'), pmname: $('pmname'), date: $('date'), tenure: $('tenure'),
+    stats: $('stats'), namebox: $('namebox'), speech: $('speech'), stage: $('stage'), card: $('card'),
+    org: $('org'), mark: $('mark'), ptitle: $('ptitle'), pname: $('pname'), band: $('band'), stamp: $('stamp'),
+    overlay: $('overlay'), jTo: $('jTo'), jBody: $('jBody'), jReason: $('jReason'), jStory: $('jStory'), jNote: $('jNote'), urgent: $('urgent'), formula: $('formula'),
+    jScore: $('jScore'), jBest: $('jBest'), nextBtn: $('nextBtn'), pickL: $('pickL'), pickR: $('pickR'),
+    hint: $('hint'), phases: $('phases'), tabGame: $('tabGame'), tabHist: $('tabHist'), histBody: $('histBody'), status: $('status'), live: $('live')
+  };
+
+  let state, busy = false, pending = null, drag = null;
+  const statEls = {};
+
+  // ---------- helpers ----------
+  const start0 = new Date(META.startDate + 'T00:00:00');
+  function dateOf(day) { const d = new Date(start0); d.setDate(d.getDate() + day); return d; }
+  function fmtDate(day) { const d = dateOf(day); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; }
+  function months(days) { return Math.floor(days / 30.44); }
+  function tenureText(days) { const m = months(days); return m < 1 ? '1ヶ月未満' : `${m}ヶ月`; }
+  function pickName(used) {
+    let pool = NAMES.filter(n => !used.includes(n));
+    if (!pool.length) { used.length = 0; pool = NAMES.slice(); }
+    const n = pool[Math.floor(Math.random() * pool.length)]; used.push(n); return n;
+  }
+  function freshState() {
+    const used = []; const name = pickName(used);
+    return { v: 1, gen: 1, name, used, prevName: '', day: 0, startDay: 0, run: engine.newRun('first'),
+             history: [], phase: 'play', ending: null, tab: 'game', decided: 0, done: 0 };
+  }
+  function cardText(c) { return c.text.replace('{prev}', state.prevName || '前任者'); }
+
+  // ---------- build stat cells ----------
+  for (const s of DATA.stats) {
+    const wrap = document.createElement('div');
+    wrap.className = 'stat';
+    wrap.innerHTML = `<div class="tile" role="img" aria-label="${s.label}"><div class="fill"></div><span class="lbl">${s.label}</span></div><div class="dotrow"><span class="dot"></span></div>`;
+    el.stats.appendChild(wrap);
+    statEls[s.key] = { wrap, fill: wrap.querySelector('.fill'), dot: wrap.querySelector('.dot'), tile: wrap.querySelector('.tile'), label: s.label };
+  }
+
+  // ---------- render ----------
+  function renderStats(delta) {
+    for (const k of KEYS) {
+      const v = state.run.stats[k], s = statEls[k];
+      s.fill.style.height = v + '%';
+      const lo = v <= DANGER.low, hi = v >= DANGER.high;
+      s.wrap.classList.toggle('danger', lo || hi);
+      s.tile.setAttribute('aria-label', `${s.label} ${lo ? '（危険：低い）' : hi ? '（危険：高すぎ）' : ''}`);
+      if (delta && delta[k]) {
+        const cls = delta[k] > 0 ? 'up' : 'down';
+        s.wrap.classList.remove('up', 'down'); void s.wrap.offsetWidth; s.wrap.classList.add(cls);
+        setTimeout(() => s.wrap.classList.remove(cls), 650);
+      }
+    }
+  }
+  function renderHeader() {
+    el.seal.textContent = state.name;
+    el.gen.textContent = `第${state.gen}代PM・案件${state.run.project || 1}`;
+    el.pmname.textContent = state.name;
+    el.date.textContent = fmtDate(state.day);
+    el.tenure.textContent = `稼働 ${months(state.day - state.startDay)}ヶ月`;
+    el.stamp.textContent = state.name;
+    el.status.textContent = `demo v${META.version}・カード${DATA.cards.length}枚`;
+  }
+  function renderPhases() {
+    const P = engine.phases, cur = state.run.phase || 0;
+    if (!el.phases.children.length) {
+      el.phases.innerHTML = P.map(p => `<div class="seg"><span class="bar"></span><span class="pl">${p.short || p.label}</span></div>`).join('');
+    }
+    [...el.phases.children].forEach((seg, i) => {
+      seg.classList.toggle('done', i < cur);
+      seg.classList.toggle('now', i === cur);
+      seg.querySelector('.bar').style.width = i === cur ? Math.min(100, 100 * (state.run.inPhase || 0) / P[i].cards) + '%' : '0';
+    });
+    el.phases.setAttribute('aria-label', `工程：${P[cur].label}（${state.run.inPhase || 0}/${P[cur].cards}）`);
+  }
+  function renderHint() {
+    el.hint.classList.toggle('win', !!state.flash);
+    if (state.flash) { el.hint.textContent = state.flash; return; }
+    if (state.gen === 1 && state.decided < 3) el.hint.innerHTML = 'カードを左右にスワイプして決める<br>（← → キー、◀ ▶ ボタンでも可）';
+    else el.hint.textContent = `${state.run.cards + 1}件目の判断`;
+  }
+  function showDots(side) {
+    const mag = side ? engine.magnitudes(BY[state.run.current], side, state.run) : {};
+    for (const k of KEYS) {
+      const d = mag[k] || 0;
+      statEls[k].dot.className = 'dot' + (d === 0 ? '' : d >= 25 ? ' xl' : d >= 10 ? ' l' : ' s');
+    }
+  }
+  function setBand(side, alpha) {
+    if (!side) { el.band.style.opacity = 0; return; }
+    el.band.textContent = BY[state.run.current][side].label;
+    el.band.style.opacity = alpha;
+  }
+  function fillCard() {
+    const c = BY[state.run.current], p = CH[c.speaker];
+    el.namebox.textContent = p.name;
+    el.speech.textContent = `「${cardText(c)}」`;
+    el.org.textContent = p.org;
+    el.mark.textContent = p.mark;
+    el.mark.style.background = p.color;
+    el.ptitle.textContent = p.title;
+    el.pname.textContent = p.name;
+    const gateOf = engine.phases.find(ph => ph.gate === c.id);
+    el.urgent.hidden = !c.danger && !gateOf;
+    el.urgent.classList.toggle('phase', !c.danger && !!gateOf);
+    el.urgent.textContent = c.danger ? '至急' : gateOf ? gateOf.label : '';
+    el.formula.classList.toggle('urgent-line', !!c.danger);
+    el.card.setAttribute('aria-label', `${p.name}${p.title ? '（' + p.title + '）' : ''}`);
+  }
+  function showCard(animate) {
+    pending = null; setPressed(); setBand(null); showDots(null);
+    el.stamp.classList.remove('on');
+    fillCard(); renderHeader(); renderPhases(); renderHint();
+    const c = el.card;
+    c.classList.remove('nudge');
+    if (animate && !reduce) {
+      c.style.transition = 'none';
+      c.style.transform = 'rotateY(-180deg) scale(.94)';
+      void c.offsetWidth;
+      c.style.transition = 'transform .5s cubic-bezier(.2,.75,.25,1)';
+      c.style.transform = 'none';
+    } else { c.style.transition = 'none'; c.style.transform = 'none'; }
+    if (state.gen === 1 && state.decided === 0 && !reduce) setTimeout(() => c.classList.add('nudge'), 500);
+  }
+  function renderHistory() {
+    const rows = state.history.map(h => ({ ...h, days: h.endDay - h.startDay }));
+    rows.push({ gen: state.gen, name: state.name, startDay: state.startDay, days: state.day - state.startDay, ending: null, done: state.done || 0 });
+    const best = Math.max(...rows.filter(r => r.ending).map(r => r.days), -1);
+    el.histBody.innerHTML = rows.slice().reverse().map(r => `
+      <tr class="${r.ending ? '' : 'current'} ${r.ending && r.days === best ? 'best' : ''}">
+        <td class="num">${r.gen}</td><td>${r.name}</td><td>${fmtDate(r.startDay)}</td>
+        <td class="num">${tenureText(r.days)}</td><td class="num">${r.done || 0}件</td><td>${r.ending ? DATA.endings[r.ending].title : '在任中'}</td>
+      </tr>`).join('');
+  }
+  function renderEnding() {
+    const e = DATA.endings[state.ending];
+    const ok = !!e.success;
+    el.jTo.textContent = `${state.name} 殿`;
+    el.jBody.innerHTML = ok
+      ? `${fmtDate(state.day)}付をもって<br>本プロジェクトのPMの任を解き、<br>次の案件のPMを命ず。`
+      : `${fmtDate(state.day)}付をもって<br>本プロジェクトのPMの任を解く。`;
+    el.jReason.textContent = e.title;
+    el.jReason.classList.toggle('ok', ok);
+    el.nextBtn.textContent = ok ? '次の案件へ' : '後任者に引き継ぐ';
+    if (ok) {
+      el.jNote.textContent = '';
+      el.jStory.textContent = e.text;
+      el.jScore.textContent = `稼働 ${tenureText(state.day - state.startDay)}`;
+      el.jBest.textContent = `検収 ${state.done}件目`;
+      el.overlay.classList.add('show');
+      setTimeout(() => el.nextBtn.focus({ preventScroll: true }), 50);
+      el.live.textContent = `辞令。検収完了。${e.text}`;
+      return;
+    }
+    const last = state.history[state.history.length - 1];
+    const days = last.endDay - last.startDay;
+    const best = Math.max(...state.history.map(h => h.endDay - h.startDay));
+    el.jNote.textContent = state.endNote || '';
+    el.jStory.textContent = e.text;
+    el.jScore.textContent = `稼働 ${tenureText(days)}`;
+    el.jBest.textContent = state.history.length > 1 ? (days >= best ? '歴代最長！' : `歴代最長 ${tenureText(best)}`) : `${state.run.cards}件の判断`;
+    el.overlay.classList.add('show');
+    setTimeout(() => el.nextBtn.focus({ preventScroll: true }), 50);
+    el.live.textContent = `辞令。退任理由：${e.title}。${e.text}`;
+  }
+  function setTab(tab) {
+    state.tab = tab;
+    el.app.classList.toggle('show-history', tab === 'history');
+    el.tabGame.setAttribute('aria-selected', tab === 'game');
+    el.tabHist.setAttribute('aria-selected', tab === 'history');
+    if (tab === 'history') renderHistory();
+  }
+  function setPressed() {
+    el.pickL.setAttribute('aria-pressed', pending === 'left');
+    el.pickR.setAttribute('aria-pressed', pending === 'right');
+  }
+
+  // ---------- actions ----------
+  function preview(side) {
+    if (busy || state.phase !== 'play') return;
+    if (pending === side) return commit(side);
+    pending = side; setPressed();
+    const dir = side === 'right' ? 1 : -1;
+    el.card.classList.remove('nudge');
+    el.card.style.transition = 'transform .18s ease-out';
+    el.card.style.transform = `translateX(${dir * 34}px) rotate(${dir * 4}deg)`;
+    setBand(side, 1); showDots(side);
+    el.live.textContent = `${side === 'right' ? '右' : '左'}：${BY[state.run.current][side].label}。もう一度押すと決定。`;
+  }
+  function cancelPreview() {
+    pending = null; setPressed(); setBand(null); showDots(null);
+    el.card.style.transition = 'transform .2s ease-out'; el.card.style.transform = 'none';
+  }
+  function commit(side) {
+    if (busy || state.phase !== 'play') return;
+    busy = true; pending = null; setPressed();
+    const dir = side === 'right' ? 1 : -1;
+    el.card.classList.remove('nudge');
+    setBand(side, 1);
+    el.stamp.classList.add('on');
+    setTimeout(() => {
+      el.card.style.transition = reduce ? 'none' : 'transform .34s cubic-bezier(.45,0,.9,.5)';
+      el.card.style.transform = `translate(${dir * 130}vw, -6vh) rotate(${dir * 26}deg)`;
+      const res = engine.choose(state.run, side);
+      state.day += META.daysPerCard; state.decided++;
+      state.flash = res.result || null;
+      state.endNote = res.note || null;
+      if (state.flash) el.live.textContent = state.flash;
+      showDots(null); renderStats(res.delta); renderHeader();
+      setTimeout(() => {
+        if (res.ending) {
+          state.ending = res.ending; state.phase = 'ending';
+          if (DATA.endings[res.ending].success) state.done = (state.done || 0) + 1;
+          else state.history.push({ gen: state.gen, name: state.name, startDay: state.startDay, endDay: state.day, ending: res.ending, done: state.done || 0 });
+          renderPhases(); renderEnding();
+        } else {
+          if (res.phaseChanged) el.live.textContent = `${engine.phases[state.run.phase].label}フェーズに入りました`;
+          showCard(true);
+        }
+        busy = false;
+      }, reduce ? 0 : 360);
+    }, reduce ? 150 : 240);
+  }
+  function nextPM() {
+    if (state.phase !== 'ending') return;
+    el.overlay.classList.remove('show');
+    if (DATA.endings[state.ending].success) {
+      state.run = engine.newRun('project', state.run);           // same PM, next project
+    } else {
+      state.prevName = state.name;
+      state.gen++; state.name = pickName(state.used);
+      state.startDay = state.day; state.done = 0;
+      state.run = engine.newRun('next', state.run);              // successor inherits the project
+    }
+    state.phase = 'play'; state.ending = null; state.flash = null; state.endNote = null;
+    renderStats(); showCard(true);
+  }
+
+  // ---------- input: drag ----------
+  const THRESH = () => Math.min(90, el.card.offsetWidth * 0.32);
+  el.card.addEventListener('pointerdown', e => {
+    if (busy || state.phase !== 'play') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    el.card.classList.remove('nudge');
+    pending = null; setPressed();
+    drag = { x: e.clientX, y: e.clientY, dx: 0, id: e.pointerId };
+    el.card.setPointerCapture(e.pointerId);
+    el.card.style.transition = 'none';
+  });
+  el.card.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = (e.clientY - drag.y) * 0.15;
+    drag.dx = dx;
+    el.card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`;
+    const side = dx > 0 ? 'right' : 'left';
+    const a = Math.min(1, Math.max(0, (Math.abs(dx) - 10) / 60));
+    setBand(Math.abs(dx) > 10 ? side : null, a);
+    showDots(Math.abs(dx) > 26 ? side : null);
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = drag.dx; drag = null;
+    if (Math.abs(dx) > THRESH()) commit(dx > 0 ? 'right' : 'left');
+    else cancelPreview();
+  }
+  el.card.addEventListener('pointerup', endDrag);
+  el.card.addEventListener('pointercancel', endDrag);
+
+  // ---------- input: buttons & keys ----------
+  el.pickL.addEventListener('click', () => preview('left'));
+  el.pickR.addEventListener('click', () => preview('right'));
+  el.nextBtn.addEventListener('click', nextPM);
+  el.tabGame.addEventListener('click', () => setTab('game'));
+  el.tabHist.addEventListener('click', () => setTab('history'));
+  document.addEventListener('keydown', e => {
+    if (state.tab !== 'game') return;
+    if (state.phase === 'ending') { if (e.key === 'Enter' && document.activeElement !== el.nextBtn) nextPM(); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); preview('left'); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); preview('right'); }
+    else if (e.key === 'Enter' && pending && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); commit(pending); }
+    else if (e.key === 'Escape' && pending) cancelPreview();
+  });
+
+  // ---------- boot (keeps the run across a republish) ----------
+  function start(data) {
+    const s = data && data.state;
+    const ok = s && s.v === 1 && s.run && BY[s.run.current] && KEYS.every(k => typeof s.run.stats[k] === 'number');
+    state = ok ? s : freshState();
+    if (state.run.phase == null) { state.run.phase = 1; state.run.inPhase = 0; state.run.project = 1; }
+    state.run.seen = state.run.seen || []; state.done = state.done || 0;
+    if (state.phase === 'ending' && !(state.ending in DATA.endings)) { state.phase = 'play'; state.run = engine.newRun('next', state.run); }
+    renderStats(); renderHeader(); renderPhases();
+    if (state.phase === 'ending') { fillCard(); el.card.style.transform = 'translateX(130vw)'; renderEnding(); }
+    else showCard(!ok);
+    setTab(state.tab || 'game');
+  }
+  window.claude?.hot?.snapshot?.(() => ({ state }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>

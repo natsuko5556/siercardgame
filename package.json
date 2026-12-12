@@ -1,0 +1,14 @@
+{
+  "name": "siercardgame",
+  "version": "0.2.0",
+  "private": true,
+  "description": "新人なのに、PMを任された — Reigns-style SIer card game (single-file HTML)",
+  "scripts": {
+    "build": "node tools/build.js",
+    "validate": "node tools/validate.js",
+    "sim": "node tools/simulate.js",
+    "fmt": "node tools/format-cards.js",
+    "check": "node tools/validate.js && node tools/format-cards.js --check && node tools/build.js"
+  },
+  "engines": { "node": ">=18" }
+}
