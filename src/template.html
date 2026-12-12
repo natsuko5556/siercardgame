@@ -350,7 +350,7 @@ tr.best td:nth-child(4) { color: var(--excel); font-weight: 700; }
 </head>
 <body>
 <div class="app" id="app">
-  <div class="filebar"><span class="x" aria-hidden="true">X</span><span class="name">新人なのにPMを任された_v0.1.xlsx</span></div>
+  <div class="filebar"><span class="x" aria-hidden="true">X</span><span class="name" id="filename">新人なのにPMを任された.xlsx</span></div>
 
   <div class="game">
     <div class="pmrow">
@@ -444,6 +444,8 @@ __ENGINE_JS__</script>
     jScore: $('jScore'), jBest: $('jBest'), nextBtn: $('nextBtn'), pickL: $('pickL'), pickR: $('pickR'),
     hint: $('hint'), phases: $('phases'), tabGame: $('tabGame'), tabHist: $('tabHist'), histBody: $('histBody'), status: $('status'), live: $('live')
   };
+
+  $('filename').textContent = `新人なのにPMを任された_v${META.version}.xlsx`;
 
   let state, busy = false, pending = null, drag = null;
   const statEls = {};
