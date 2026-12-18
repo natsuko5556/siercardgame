@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 // Integrity check for src/cards.json. Errors -> exit 1. Warnings are printed but do not fail.
 // Run after every card edit:  node tools/validate.js
-const fs = require('fs');
-const path = require('path');
 
-const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'cards.json'), 'utf8'));
+const { data } = require('./game-data');
 const errors = [], warns = [];
 const err = m => errors.push(m), warn = m => warns.push(m);
 

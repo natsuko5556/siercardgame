@@ -1,0 +1,1990 @@
+{
+  "portraits": [
+    "kuroda",
+    "eguchi",
+    "obayashi",
+    "tsuruta",
+    "nemoto",
+    "hori",
+    "komatsu",
+    "jinji",
+    "qa",
+    "haha",
+    "sangyoui",
+    "saeki",
+    "makabe",
+    "kanda",
+    "aoki",
+    "shiba"
+  ],
+  "characters": {
+    "aoki": {
+      "name": "青木",
+      "title": "物流センター長",
+      "org": "みらい物産 東関東倉庫"
+    },
+    "shiba": {
+      "name": "芝",
+      "title": "夜間警備員",
+      "org": "本社ビル 防災センター"
+    }
+  },
+  "changes": {
+    "intro": {
+      "text": "あ、君。入社式、抜けられる？ みらい物産のPM、今日から君ね。名札の「研修中」は裏返しといて。",
+      "left": {
+        "label": "研修だけ受けてもいいですか",
+        "result": "研修の講師欄に、自分の名前があった。"
+      },
+      "right": {
+        "label": "（裏に「責任者」ってある）",
+        "result": "名札は、最初から両面印刷だった。"
+      }
+    },
+    "intro_next": {
+      "text": "前任の{prev}くんから引き継ぎだ。紙はこの１枚。あっ、下の半分は私の出張精算ね。",
+      "left": {
+        "label": "そこ、切っていいですか"
+      },
+      "right": {
+        "label": "領収書も引き継ぎます"
+      }
+    },
+    "intro_project": {
+      "text": "検収おめでとう。花束、ちょっと貸して。次の案件のキックオフでも使うから。",
+      "left": {
+        "label": "札だけ替えますね"
+      },
+      "right": {
+        "label": "その前に有休を一日"
+      }
+    },
+    "pol_room": {
+      "text": "月曜10時の第３会議室、営業で押さえました！ そちら、廊下のソファなら８人いけますよ！",
+      "left": {
+        "label": "朝８時なら空いてますね",
+        "result": "部屋は取れた。人が来ない。"
+      },
+      "right": {
+        "label": "部長も廊下でいいですか？",
+        "result": "５分後、予約が消えた。"
+      }
+    },
+    "juchu": {
+      "text": "受注です！ 先方の社長、３月末にテープカットするそうです！ 何を作るかは午後に決めます！"
+    },
+    "yk_estimate": {
+      "text": "あと80万だけ削れません？ 表紙に金額、もう印刷しちゃったんですよ。30部。",
+      "left": {
+        "label": "刷り直し代はうちで"
+      },
+      "right": {
+        "label": "……テストを２日削ります"
+      }
+    },
+    "minutes": {
+      "text": "議事録、私の「うーん」が抜けてます。あれ、反対寄りの「うーん」だったので。"
+    },
+    "sk_gate": {
+      "text": "要件定義書、承認出ました！ 本文はこれから届くそうです。ハンコのページだけ先に速達で。"
+    },
+    "impossible": {
+      "text": "工程表、土日の列まで塗ってみました。あと２日。週にあと２日あればいけます。",
+      "left": {
+        "label": "増員を頼みます"
+      },
+      "right": {
+        "label": "９日分を７日で、なんとか"
+      }
+    },
+    "ts_spec": {
+      "text": "「キャンセルしますか？」で「いいえ」を押すと、注文が消えます。これ、仕様ですか？"
+    },
+    "rl_gate": {
+      "text": "残バグ23件。判定会議の弁当はもう「祝・稼働」で頼んだよ。……で、どうする？",
+      "left": {
+        "label": "弁当だけ先に。稼働は延期で",
+        "result": "赤飯を食べながら延期を発表した。"
+      },
+      "right": {
+        "label": "いただきます。Goで",
+        "result": "箸袋の裏に緊急連絡先を書いた。"
+      }
+    },
+    "mom": {
+      "text": "あんたの布団、干したよ。次の連休、帰ってくる？ こないだみたいにパソコンだけ泊めるのは嫌よ。",
+      "left": {
+        "label": "ごめん、ちょっと厳しい"
+      },
+      "right": {
+        "label": "今度は手ぶらで帰るよ"
+      }
+    },
+    "red_budget_low": {
+      "text": "電卓、壊れたかな。何回たたいても、この案件だけ頭にマイナスがつくんだよ。"
+    },
+    "red_team_low": {
+      "text": "退職届って、まとめて１通でも受理されますか。……いま全員で文面を見てます。"
+    },
+    "red_me_high": {
+      "text": "定時のエレベーター、毎日一緒だね。ところで、もう一つ名刺入れ持ってる？"
+    }
+  },
+  "cards": [
+    {
+      "id": "badge",
+      "phases": [
+        "seiji"
+      ],
+      "once": true,
+      "speaker": "shiba",
+      "text": "おや、新しいPMさん。前の方の忘れ物、まだありますよ。ずいぶん重い手帳でね。",
+      "left": {
+        "label": "預かります",
+        "effects": {
+          "me": -5,
+          "team": 5
+        },
+        "result": "全ページに、違う筆圧で「帰る」。",
+        "set": [
+          "diary"
+        ]
+      },
+      "right": {
+        "label": "落とし物係へお願いします",
+        "effects": {
+          "me": 5,
+          "team": -5
+        },
+        "result": "保管期限は、あなたの任期より長い。"
+      },
+      "weight": 2
+    },
+    {
+      "id": "seat",
+      "phases": [
+        "seiji"
+      ],
+      "once": true,
+      "speaker": "saeki",
+      "text": "君の席、僕の真ん前と、部長の真ん前。好きなほうを選びなさい。",
+      "left": {
+        "label": "課長のご指導のもとで",
+        "effects": {
+          "team": 5,
+          "me": -10
+        },
+        "result": "以後、ため息にも返信が要る。"
+      },
+      "right": {
+        "label": "部長の目の届くところで",
+        "effects": {
+          "me": 5,
+          "team": -5
+        },
+        "result": "課長が椅子をこちらに向けた。",
+        "set": [
+          "kacho_enemy"
+        ]
+      }
+    },
+    {
+      "id": "photo",
+      "phases": [
+        "seiji"
+      ],
+      "once": true,
+      "speaker": "makabe",
+      "text": "社内報の新人特集、まだ間に合うよ。「10年後の夢」の欄、もう叶っちゃったね。",
+      "left": {
+        "label": "「定時退社」に直して",
+        "effects": {
+          "me": 5,
+          "team": -5
+        },
+        "result": "編集部から「もう少し大きな夢を」と返ってきた。"
+      },
+      "right": {
+        "label": "部下を幸せにします",
+        "effects": {
+          "team": 10,
+          "me": -5
+        },
+        "result": "コピーがチーム全員の机に貼られた。"
+      }
+    },
+    {
+      "id": "gloves",
+      "phases": [
+        "youken"
+      ],
+      "once": true,
+      "speaker": "aoki",
+      "text": "画面を指で広げろって？ こっちは冷凍庫で軍手２枚。ほら、指が３本しか曲がらない。",
+      "left": {
+        "label": "一度、現場に入らせてください",
+        "effects": {
+          "customer": 10,
+          "me": -10
+        },
+        "result": "貸し出し用の長靴に「ＰＭ」と書かれた。",
+        "next": [
+          "cold"
+        ]
+      },
+      "right": {
+        "label": "タッチペンを配ります",
+        "effects": {
+          "budget": 5,
+          "customer": -10
+        },
+        "result": "翌日、ペンの紛失届が17枚。",
+        "set": [
+          "pens"
+        ]
+      },
+      "weight": 4
+    },
+    {
+      "id": "cold",
+      "once": true,
+      "speaker": "aoki",
+      "text": "寒いでしょ。ほら、この赤い丸。ここだけ霜が溶けてる。みんなが押してるの、ここだけ。",
+      "left": {
+        "label": "この１個を物理ボタンに",
+        "effects": {
+          "customer": 10,
+          "budget": -10
+        },
+        "result": "試作品の愛称は「おにぎり」。",
+        "set": [
+          "riceball"
+        ]
+      },
+      "right": {
+        "label": "ほかの機能を削りましょう",
+        "effects": {
+          "budget": 10,
+          "customer": -10
+        },
+        "result": "本社から「消えた11機能について」と電話。"
+      },
+      "chain": true
+    },
+    {
+      "id": "pens",
+      "phases": [
+        "test",
+        "release"
+      ],
+      "once": true,
+      "speaker": "aoki",
+      "text": "例のペン、冷凍マグロにくっついて築地まで行ったよ。着払いで戻していい？",
+      "left": {
+        "label": "全員分にひもを付けます",
+        "effects": {
+          "budget": -10,
+          "customer": 10
+        },
+        "result": "翌週、ひもだけが帰ってきた。",
+        "clear": [
+          "pens"
+        ]
+      },
+      "right": {
+        "label": "ペンなしの操作を教えます",
+        "effects": {
+          "me": -10,
+          "team": 5
+        },
+        "result": "軍手を外すところから始めた。",
+        "clear": [
+          "pens"
+        ]
+      },
+      "requires": [
+        "pens"
+      ],
+      "weight": 5
+    },
+    {
+      "id": "riceball",
+      "phases": [
+        "test",
+        "release"
+      ],
+      "once": true,
+      "speaker": "aoki",
+      "text": "あの「おにぎり」、夜勤の子が初日で使えたよ。隣の倉庫にも付けられる？",
+      "left": {
+        "label": "隣の分は別契約で",
+        "effects": {
+          "budget": 10,
+          "customer": -5
+        },
+        "result": "初めて、自分の名前で見積もりを出した。",
+        "clear": [
+          "riceball"
+        ]
+      },
+      "right": {
+        "label": "最初の１台はうちから",
+        "effects": {
+          "customer": 10,
+          "budget": -10
+        },
+        "result": "お礼に、段ボールいっぱいのおにぎりが届いた。",
+        "clear": [
+          "riceball"
+        ]
+      },
+      "requires": [
+        "riceball"
+      ],
+      "weight": 5
+    },
+    {
+      "id": "tax",
+      "phases": [
+        "youken"
+      ],
+      "once": true,
+      "speaker": "obayashi",
+      "text": "端数は切り捨てです。西は切り上げです。本社ですか？ 合計が合うようにしてます。",
+      "left": {
+        "label": "地域ごとに分けましょう",
+        "effects": {
+          "customer": 10,
+          "budget": -10
+        },
+        "result": "翌日「中部」の資料が届いた。"
+      },
+      "right": {
+        "label": "経理の方を呼んでください",
+        "effects": {
+          "customer": -5,
+          "team": 10
+        },
+        "result": "３地域の経理が、初めて同席した。"
+      }
+    },
+    {
+      "id": "demo",
+      "phases": [
+        "youken"
+      ],
+      "once": true,
+      "speaker": "eguchi",
+      "text": "デモ、好評でした！ 特に画面の右下、あの時計！ あれ納品できますよね？",
+      "left": {
+        "label": "それ、僕のパソコンの時計です",
+        "effects": {
+          "customer": -10,
+          "team": 5
+        },
+        "result": "先方は静かに腕時計を見た。"
+      },
+      "right": {
+        "label": "世界時計も付けましょう",
+        "effects": {
+          "customer": 10,
+          "team": -10
+        },
+        "result": "営業資料に「海外対応済み」と載った。"
+      }
+    },
+    {
+      "id": "silence",
+      "phases": [
+        "youken"
+      ],
+      "once": true,
+      "speaker": "saeki",
+      "text": "要件確認のメール、誰も返さないね。「異議なしとみなす」の一文、僕が入れとこうか？",
+      "left": {
+        "label": "明日、一人ずつ電話します",
+        "effects": {
+          "customer": 5,
+          "me": -10
+        },
+        "result": "14人目で初めて「反対です」と言われた。"
+      },
+      "right": {
+        "label": "本日17時をもって確定で",
+        "effects": {
+          "me": 10,
+          "customer": -10
+        },
+        "result": "17時01分、出張の自動返信が来た。",
+        "set": [
+          "silence"
+        ]
+      }
+    },
+    {
+      "id": "reply",
+      "phases": [
+        "seizou",
+        "test"
+      ],
+      "once": true,
+      "speaker": "tsuruta",
+      "text": "あのメール、今読んだよ。「異議なし」って何の話？ 僕、添付を開けてないんだけど。",
+      "left": {
+        "label": "今からご説明に伺います",
+        "effects": {
+          "customer": 10,
+          "me": -10
+        },
+        "result": "役員室で２時間、添付の開き方を教えた。",
+        "clear": [
+          "silence"
+        ]
+      },
+      "right": {
+        "label": "課長を交えてお話しします",
+        "effects": {
+          "team": 5,
+          "customer": -10
+        },
+        "result": "佐伯課長の予定が年末まで埋まった。",
+        "clear": [
+          "silence"
+        ]
+      },
+      "requires": [
+        "silence"
+      ],
+      "weight": 5
+    },
+    {
+      "id": "fax",
+      "phases": [
+        "youken"
+      ],
+      "once": true,
+      "speaker": "tsuruta",
+      "text": "ペーパーレス、いいね。毎月、何枚減ったか紙で回覧してくれる？",
+      "left": {
+        "label": "玄関のモニターで流しましょう",
+        "effects": {
+          "customer": -5,
+          "budget": 10
+        },
+        "result": "来客にも残業時間が見えるようになった。"
+      },
+      "right": {
+        "label": "両面印刷で回します",
+        "effects": {
+          "customer": 5,
+          "team": -10
+        },
+        "result": "裏面は「このページは白紙です」。"
+      }
+    },
+    {
+      "id": "pallet",
+      "phases": [
+        "youken"
+      ],
+      "once": true,
+      "speaker": "aoki",
+      "text": "「１個」って箱のこと？ 中身のこと？ うちだと、あの棚ごと１個だけど。",
+      "left": {
+        "label": "棚卸しに同行します",
+        "effects": {
+          "me": -10,
+          "customer": 10
+        },
+        "result": "１個目で腰をやった。"
+      },
+      "right": {
+        "label": "単位を選べるようにします",
+        "effects": {
+          "customer": 5,
+          "team": -10
+        },
+        "result": "選択肢に「少々」が追加された。"
+      }
+    },
+    {
+      "id": "diary",
+      "phases": [
+        "sekkei",
+        "seizou"
+      ],
+      "once": true,
+      "speaker": "shiba",
+      "text": "あの手帳、裏表紙を光に透かしました？ 前の方、よくここで何か書いてたなあ。",
+      "left": {
+        "label": "懐中電灯、借りても？",
+        "effects": {
+          "me": -5,
+          "team": 10
+        },
+        "result": "壁に浮かんだのは、誰も知らなかった構成図。",
+        "clear": [
+          "diary"
+        ]
+      },
+      "right": {
+        "label": "前任者に返してあげて",
+        "effects": {
+          "team": -5,
+          "me": 10
+        },
+        "result": "後日、手紙が来た。「君の字も増えたね」",
+        "clear": [
+          "diary"
+        ]
+      },
+      "requires": [
+        "diary"
+      ],
+      "weight": 5
+    },
+    {
+      "id": "red",
+      "phases": [
+        "sekkei"
+      ],
+      "once": true,
+      "speaker": "aoki",
+      "text": "赤が出たら出荷を止める？ うちの端末、白黒だよ。赤ってどっちの灰色？",
+      "left": {
+        "label": "大きなバツも出します",
+        "effects": {
+          "customer": 10,
+          "team": -5
+        },
+        "result": "「やっと新人に教えられる」と笑った。"
+      },
+      "right": {
+        "label": "カラー端末を手配します",
+        "effects": {
+          "team": 5,
+          "budget": -10
+        },
+        "result": "稟議の見本は白黒で届いた。"
+      }
+    },
+    {
+      "id": "name",
+      "phases": [
+        "sekkei"
+      ],
+      "once": true,
+      "speaker": "nemoto",
+      "text": "取引先名、最大20文字っすか。試しに御社の正式な部署名、入れてみましょうか。",
+      "left": {
+        "label": "部署名を略してもらいます",
+        "effects": {
+          "budget": 5,
+          "customer": -10
+        },
+        "result": "「ニホンSI ソ」まで残った。"
+      },
+      "right": {
+        "label": "帳票もまとめて広げましょう",
+        "effects": {
+          "team": 5,
+          "budget": -10
+        },
+        "result": "請求書が横向きになった。"
+      }
+    },
+    {
+      "id": "undo",
+      "phases": [
+        "sekkei"
+      ],
+      "once": true,
+      "speaker": "obayashi",
+      "text": "「元に戻す」は欲しいですね。「戻す前に戻す」も。できれば、昨日の私の判断まで。",
+      "left": {
+        "label": "履歴を残しましょう",
+        "effects": {
+          "customer": 10,
+          "budget": -10
+        },
+        "result": "大林さんは急に小声になった。"
+      },
+      "right": {
+        "label": "一つ前までにしましょう",
+        "effects": {
+          "customer": -10,
+          "team": 10
+        },
+        "result": "昨日の判断は取り消せなかった。"
+      }
+    },
+    {
+      "id": "clock",
+      "phases": [
+        "sekkei"
+      ],
+      "once": true,
+      "speaker": "hori",
+      "text": "日付が変わるのは０時、営業日は朝５時、夜勤の今日は明日の朝まで。今、何日ですか。",
+      "left": {
+        "label": "業務カレンダーを作ろう",
+        "effects": {
+          "budget": -10,
+          "team": 10
+        },
+        "result": "カレンダーの担当者が一人増えた。"
+      },
+      "right": {
+        "label": "０時で統一してください",
+        "effects": {
+          "customer": -10,
+          "budget": 5
+        },
+        "result": "夜勤の火曜日が２回来た。",
+        "set": [
+          "midnight"
+        ]
+      }
+    },
+    {
+      "id": "midnight",
+      "phases": [
+        "test",
+        "release"
+      ],
+      "once": true,
+      "speaker": "aoki",
+      "text": "０時をまたいだら、昨日積んだ荷物が今日もあるよ。トラックはもう静岡だけど。",
+      "left": {
+        "label": "配車を止めて照合します",
+        "effects": {
+          "customer": -10,
+          "team": 10
+        },
+        "result": "静岡から運転手のため息が届いた。",
+        "clear": [
+          "midnight"
+        ]
+      },
+      "right": {
+        "label": "私が伝票を突き合わせます",
+        "effects": {
+          "customer": 10,
+          "me": -15
+        },
+        "result": "夜が明けた。ようやく昨日が終わった。",
+        "clear": [
+          "midnight"
+        ]
+      },
+      "requires": [
+        "midnight"
+      ],
+      "weight": 5
+    },
+    {
+      "id": "ink",
+      "phases": [
+        "sekkei"
+      ],
+      "once": true,
+      "speaker": "qa",
+      "text": "画面仕様書の「青」を数値で定義してください。前回の「海みたいな青」は差し戻しです。",
+      "left": {
+        "label": "色見本をお持ちします",
+        "effects": {
+          "me": -5,
+          "customer": 5
+        },
+        "result": "会議室の照明で全色が黄ばんだ。"
+      },
+      "right": {
+        "label": "標準色に寄せます",
+        "effects": {
+          "team": 10,
+          "customer": -5
+        },
+        "result": "営業から「もっと太平洋寄りで」と返信。"
+      }
+    },
+    {
+      "id": "arrow",
+      "phases": [
+        "sekkei"
+      ],
+      "once": true,
+      "speaker": "makabe",
+      "text": "この矢印、誰が誰に承認を出すの？ 一周して自分のお尻に刺さってるけど。",
+      "left": {
+        "label": "課長で止めよう",
+        "effects": {
+          "team": 5,
+          "me": -10
+        },
+        "result": "課長の机で本当に止まった。"
+      },
+      "right": {
+        "label": "私が最後に押します",
+        "effects": {
+          "customer": 10,
+          "me": -10
+        },
+        "result": "自分から自分に督促が届いた。"
+      }
+    },
+    {
+      "id": "bell",
+      "phases": [
+        "seizou"
+      ],
+      "once": true,
+      "speaker": "hori",
+      "text": "ビルドが終わるとベルが鳴ります。さっき隣のフロアから「お昼ですか」って。まだ朝９時です。",
+      "left": {
+        "label": "静かなランプに替えよう",
+        "effects": {
+          "budget": -5,
+          "team": 10
+        },
+        "result": "点滅で隣の課長が目を覚ました。"
+      },
+      "right": {
+        "label": "これを始業の合図にしよう",
+        "effects": {
+          "me": 5,
+          "team": -10
+        },
+        "result": "翌朝、誰も出社できなかった。"
+      }
+    },
+    {
+      "id": "sleep",
+      "phases": [
+        "seizou"
+      ],
+      "once": true,
+      "speaker": "nemoto",
+      "text": "この１秒待つ処理、外すと速くなりますよ。前に外した人、今ここにはいないけど。",
+      "left": {
+        "label": "今の１秒を尊重します",
+        "effects": {
+          "customer": -10,
+          "team": 5
+        },
+        "result": "コメントに「敬意を表して」と追記した。"
+      },
+      "right": {
+        "label": "原因まで追ってください",
+        "effects": {
+          "budget": -10,
+          "customer": 10
+        },
+        "result": "１秒の理由に３日かかった。"
+      }
+    },
+    {
+      "id": "onepc",
+      "phases": [
+        "seizou"
+      ],
+      "once": true,
+      "speaker": "kanda",
+      "text": "貸した端末、そろそろ返せる？ うち、今日から新人３人でマウス１個なんだ。",
+      "left": {
+        "label": "今日中にお返しします",
+        "effects": {
+          "budget": 5,
+          "team": -10
+        },
+        "result": "こちらも明日から交代制だ。"
+      },
+      "right": {
+        "label": "新しいのをそちらに２台",
+        "effects": {
+          "budget": -10,
+          "team": 5
+        },
+        "result": "神田さんが領収書を持って走ってきた。"
+      }
+    },
+    {
+      "id": "lunch",
+      "phases": [
+        "seizou"
+      ],
+      "once": true,
+      "speaker": "makabe",
+      "text": "堀さん、お弁当を電子レンジに入れてから３時間だよ。取りに戻れると思う？",
+      "left": {
+        "label": "私がレビューを代わる",
+        "effects": {
+          "team": 10,
+          "me": -10
+        },
+        "result": "堀さんは冷えたご飯を二度温めた。"
+      },
+      "right": {
+        "label": "差し入れを頼もう",
+        "effects": {
+          "budget": -10,
+          "team": 5
+        },
+        "result": "お弁当が二つになった。"
+      }
+    },
+    {
+      "id": "zip",
+      "phases": [
+        "seizou"
+      ],
+      "once": true,
+      "speaker": "obayashi",
+      "text": "送っていただいた「最新版」、解凍したら「旧版」が出て、その中に「本物」があります。",
+      "left": {
+        "label": "私と一緒に開きましょう",
+        "effects": {
+          "customer": 10,
+          "me": -10
+        },
+        "result": "いちばん奥に「仮」がいた。"
+      },
+      "right": {
+        "label": "一度全部捨ててください",
+        "effects": {
+          "customer": -10,
+          "team": 5
+        },
+        "result": "先方のごみ箱が最新になった。"
+      }
+    },
+    {
+      "id": "cat",
+      "phases": [
+        "seizou"
+      ],
+      "once": true,
+      "speaker": "hori",
+      "text": "テスト用の猫の写真、仮置きのつもりが、部長のデモで拍手が起きました。",
+      "left": {
+        "label": "正式な素材を買おう",
+        "effects": {
+          "budget": -10,
+          "customer": 10
+        },
+        "result": "経費の摘要に「猫１匹」。"
+      },
+      "right": {
+        "label": "デモの前に外そう",
+        "effects": {
+          "team": 5,
+          "customer": -10
+        },
+        "result": "アンケート１位は「猫の復帰」。",
+        "set": [
+          "cat"
+        ]
+      }
+    },
+    {
+      "id": "catback",
+      "phases": [
+        "release"
+      ],
+      "once": true,
+      "speaker": "eguchi",
+      "text": "先方から最後の検収条件です。「あの猫、元気ですか」。写真、どこかに残ってます？",
+      "left": {
+        "label": "撮った人を探します",
+        "effects": {
+          "me": -10,
+          "customer": 10
+        },
+        "result": "根本さんから動画が42本届いた。",
+        "clear": [
+          "cat"
+        ]
+      },
+      "right": {
+        "label": "保守契約に含めましょう",
+        "effects": {
+          "budget": 10,
+          "customer": -5
+        },
+        "result": "月次報告に体重の欄ができた。",
+        "clear": [
+          "cat"
+        ]
+      },
+      "requires": [
+        "cat"
+      ],
+      "weight": 5
+    },
+    {
+      "id": "morning",
+      "phases": [
+        "seizou"
+      ],
+      "once": true,
+      "speaker": "saeki",
+      "text": "毎朝９時の進捗会、短くなったね。余った15分、何に使ってるの？",
+      "left": {
+        "label": "開発です",
+        "effects": {
+          "team": 10,
+          "me": -5
+        },
+        "result": "課長が手帳に「開発」と書き留めた。"
+      },
+      "right": {
+        "label": "課長への事前報告に",
+        "effects": {
+          "me": 5,
+          "team": -10
+        },
+        "result": "９時の会議のための８時45分が生まれた。"
+      }
+    },
+    {
+      "id": "chair",
+      "phases": [
+        "seizou"
+      ],
+      "once": true,
+      "speaker": "shiba",
+      "text": "さっき椅子が廊下を横切りましてね。よく見たら下に人が寝てました。お宅の方？",
+      "left": {
+        "label": "全員タクシーで帰します",
+        "effects": {
+          "budget": -15,
+          "team": 10
+        },
+        "result": "防災センターから拍手が起きた。"
+      },
+      "right": {
+        "label": "私が迎えに降ります",
+        "effects": {
+          "me": -10,
+          "team": 5
+        },
+        "result": "椅子はすでに２階まで来ていた。"
+      }
+    },
+    {
+      "id": "zero",
+      "phases": [
+        "test"
+      ],
+      "once": true,
+      "speaker": "qa",
+      "text": "０件のとき「該当なし」と表示されますが、その「該当なし」が１件として集計されています。",
+      "left": {
+        "label": "集計から外してください",
+        "effects": {
+          "team": -10,
+          "customer": 10
+        },
+        "result": "報告書の不具合は１件増えた。"
+      },
+      "right": {
+        "label": "表示を空欄にします",
+        "effects": {
+          "customer": -10,
+          "budget": 5
+        },
+        "result": "次の起票は「何も表示されない」。"
+      }
+    },
+    {
+      "id": "sound",
+      "phases": [
+        "test"
+      ],
+      "once": true,
+      "speaker": "aoki",
+      "text": "ピッて鳴れば成功、ピピッなら失敗。隣のレジもピッて鳴るんだけど、どっちが私の？",
+      "left": {
+        "label": "振動も付けましょう",
+        "effects": {
+          "budget": -10,
+          "customer": 10
+        },
+        "result": "端末が机の端まで歩いた。"
+      },
+      "right": {
+        "label": "一台ずつ試してください",
+        "effects": {
+          "customer": -10,
+          "team": 5
+        },
+        "result": "全員が息を止めた。"
+      }
+    },
+    {
+      "id": "birthday",
+      "phases": [
+        "test"
+      ],
+      "once": true,
+      "speaker": "hori",
+      "text": "生年月日に明日を入れたら、会員登録できました。お誕生日メールも来てます。",
+      "left": {
+        "label": "未来のお客様はお断りで",
+        "effects": {
+          "team": -10,
+          "customer": 10
+        },
+        "result": "生まれる前に退会してもらった。"
+      },
+      "right": {
+        "label": "仮会員として扱おう",
+        "effects": {
+          "budget": 5,
+          "customer": -10
+        },
+        "result": "最年少会員、マイナス１歳。"
+      }
+    },
+    {
+      "id": "double",
+      "phases": [
+        "test"
+      ],
+      "once": true,
+      "speaker": "nemoto",
+      "text": "二度押しの試験、俺は通るんすけどね。経理の方だけ速い。もう一度呼べます？",
+      "left": {
+        "label": "経理の方に正式に依頼します",
+        "effects": {
+          "budget": -10,
+          "team": 10
+        },
+        "result": "１秒に８回。全員が立ち上がった。"
+      },
+      "right": {
+        "label": "連打を自動化しましょう",
+        "effects": {
+          "team": -10,
+          "me": 5
+        },
+        "result": "経理の記録まであと２回。"
+      }
+    },
+    {
+      "id": "blank",
+      "phases": [
+        "test"
+      ],
+      "once": true,
+      "speaker": "qa",
+      "text": "必須欄に全角スペースを入れて合格です。仕様書には「全角１文字以上」とありますので。",
+      "left": {
+        "label": "仕様から直します",
+        "effects": {
+          "me": -10,
+          "customer": 10
+        },
+        "result": "空白の定義が２ページ増えた。"
+      },
+      "right": {
+        "label": "合格印、お願いします",
+        "effects": {
+          "budget": 10,
+          "customer": -10
+        },
+        "result": "氏名が空白の合格証が届いた。"
+      }
+    },
+    {
+      "id": "scale",
+      "phases": [
+        "test"
+      ],
+      "once": true,
+      "speaker": "tsuruta",
+      "text": "同時接続１万人の試験だろう？ 社員には声を掛けた。家族は何人まで呼んでいい？",
+      "left": {
+        "label": "ご本人だけで十分です",
+        "effects": {
+          "customer": 5,
+          "me": -10
+        },
+        "result": "受付担当になった。"
+      },
+      "right": {
+        "label": "機械で１万人、用意します",
+        "effects": {
+          "budget": -10,
+          "team": 5
+        },
+        "result": "社長の奥様だけは参加された。"
+      }
+    },
+    {
+      "id": "weekend",
+      "phases": [
+        "test"
+      ],
+      "once": true,
+      "speaker": "jinji",
+      "text": "休日出勤の申請、理由が全員「ほかの人が来るから」です。最初に来るのはどなた？",
+      "left": {
+        "label": "私です",
+        "effects": {
+          "team": 5,
+          "me": -15
+        },
+        "result": "日曜の朝、誰も来なかった。"
+      },
+      "right": {
+        "label": "全員取り消しで",
+        "effects": {
+          "customer": -10,
+          "team": 10
+        },
+        "result": "月曜、全員の顔色がよかった。"
+      }
+    },
+    {
+      "id": "gatepass",
+      "phases": [
+        "release"
+      ],
+      "once": true,
+      "speaker": "shiba",
+      "text": "入館者リスト、会社名のところに「いつもの皆さん」とあります。今夜、何人です？",
+      "left": {
+        "label": "一人ずつ確認します",
+        "effects": {
+          "me": -10,
+          "team": 5
+        },
+        "result": "夜明け前に、全員の名前を覚えた。"
+      },
+      "right": {
+        "label": "責任者だけ残しましょう",
+        "effects": {
+          "budget": 10,
+          "team": -10
+        },
+        "result": "責任者が４社から９人残った。"
+      }
+    },
+    {
+      "id": "tape",
+      "phases": [
+        "release"
+      ],
+      "once": true,
+      "speaker": "eguchi",
+      "text": "テープカットのはさみ、５本です！ 役員が６人です！ あと３分です！",
+      "left": {
+        "label": "私が買ってきます！",
+        "effects": {
+          "customer": 10,
+          "me": -10
+        },
+        "result": "６本目は子ども用で、先が丸い。"
+      },
+      "right": {
+        "label": "お二人で共同作業を",
+        "effects": {
+          "customer": -10,
+          "me": 5
+        },
+        "result": "社内報の写真が絶妙に切り取られた。"
+      }
+    },
+    {
+      "id": "label",
+      "phases": [
+        "release"
+      ],
+      "once": true,
+      "speaker": "aoki",
+      "text": "新しい送り状、きれいだね。きれいに箱の折り目でバーコードが真っ二つ。",
+      "left": {
+        "label": "印字位置を今すぐ変えます",
+        "effects": {
+          "customer": 10,
+          "team": -10
+        },
+        "result": "最初の１箱が流れた。みんな黙って見送った。"
+      },
+      "right": {
+        "label": "小さい箱だけ手貼りで",
+        "effects": {
+          "budget": 5,
+          "customer": -10
+        },
+        "result": "小さい箱が全体の９割だった。"
+      }
+    },
+    {
+      "id": "song",
+      "phases": [
+        "release"
+      ],
+      "once": true,
+      "speaker": "obayashi",
+      "text": "問い合わせ電話の保留音、１周何秒ですか？ 現場の子が３番まで歌えるそうです。",
+      "left": {
+        "label": "私も電話に出ます",
+        "effects": {
+          "customer": 10,
+          "me": -15
+        },
+        "result": "歌詞は現場のオリジナルだった。"
+      },
+      "right": {
+        "label": "窓口を増やします",
+        "effects": {
+          "budget": -10,
+          "team": 5
+        },
+        "result": "新人は歌で操作を覚えた。"
+      }
+    },
+    {
+      "id": "light",
+      "phases": [
+        "release"
+      ],
+      "once": true,
+      "speaker": "shiba",
+      "text": "今夜はもう、お帰りですか。あの階の電気、私が消すのは本当に久しぶりだなあ。",
+      "left": {
+        "label": "一緒に見回って帰ります",
+        "effects": {
+          "team": 5,
+          "me": -5
+        },
+        "result": "窓の向こうが、まだ少し明るかった。"
+      },
+      "right": {
+        "label": "あとはお願いします",
+        "effects": {
+          "me": 10,
+          "customer": -5
+        },
+        "result": "帰りの電車で、自分の最寄り駅を通り過ぎた。"
+      }
+    },
+    {
+      "id": "award",
+      "phases": [
+        "release"
+      ],
+      "once": true,
+      "speaker": "kuroda",
+      "text": "成功事例の取材だよ。苦労した点は１行、私のコメントは見開きで頼むよ。",
+      "left": {
+        "label": "全員の名前だけでも入れます",
+        "effects": {
+          "team": 10,
+          "me": -10
+        },
+        "result": "見開きの端に、極小の文字で42人。"
+      },
+      "right": {
+        "label": "部長、写真も大きくします？",
+        "effects": {
+          "me": 5,
+          "team": -10
+        },
+        "result": "表紙も黒田になった。"
+      }
+    },
+    {
+      "id": "printer",
+      "phases": [
+        "release"
+      ],
+      "once": true,
+      "speaker": "nemoto",
+      "text": "旧サーバー、止めました。向こうでずっと動いてたプリンターも止まりました。……何の紙だろ。",
+      "left": {
+        "label": "いったん戻してください",
+        "effects": {
+          "budget": -10,
+          "team": 5
+        },
+        "result": "３年分の当番表が出てきた。"
+      },
+      "right": {
+        "label": "総務に聞いてきます",
+        "effects": {
+          "customer": 5,
+          "me": -10
+        },
+        "result": "止まったのは、総務の残業申請だった。"
+      }
+    },
+    {
+      "id": "cake",
+      "once": true,
+      "speaker": "haha",
+      "text": "誕生日おめでとう。ケーキ、今年は会社に送ったよ。住所、そっちのほうが確実でしょ。",
+      "left": {
+        "label": "みんなで食べるね",
+        "effects": {
+          "team": 10,
+          "me": -5
+        },
+        "result": "42等分した。ろうそくのほうが太かった。"
+      },
+      "right": {
+        "label": "来年は家で食べよう",
+        "effects": {
+          "me": 10,
+          "customer": -5
+        },
+        "result": "母が来年の予定を先に押さえた。"
+      }
+    },
+    {
+      "id": "umbrella",
+      "once": true,
+      "speaker": "shiba",
+      "text": "置き傘、何色でしたっけ。忘れ物のビニール傘、全部に「開発」って書いてあるんです。",
+      "left": {
+        "label": "一本ずつ開いてみます",
+        "effects": {
+          "me": -5,
+          "team": 5
+        },
+        "result": "最後の一本に全員の寄せ書き。"
+      },
+      "right": {
+        "label": "タクシーを呼びます",
+        "effects": {
+          "me": 10,
+          "budget": -10
+        },
+        "result": "帰り道で雨がやんだ。"
+      }
+    },
+    {
+      "id": "meal",
+      "once": true,
+      "speaker": "makabe",
+      "text": "昼、行かない？ 近くに「おまかせ定食」ってあるよ。今日はもう何も決めたくないでしょ。",
+      "left": {
+        "label": "行く。即決。",
+        "effects": {
+          "me": 10,
+          "team": -5
+        },
+        "result": "店員「ご飯の量は？ ドレッシングは？」"
+      },
+      "right": {
+        "label": "みんなの分も頼もう",
+        "effects": {
+          "team": 10,
+          "budget": -10
+        },
+        "result": "弁当の発注に承認が２つ要った。"
+      }
+    },
+    {
+      "id": "shadow",
+      "speaker": "hori",
+      "once": true,
+      "phases": [
+        "sekkei",
+        "seizou"
+      ],
+      "text": "小松くん、質問を全部メモしてます。聞いていい時間がわからないって。もう３冊目です。",
+      "left": {
+        "label": "毎日15分、私の時間を空けます",
+        "effects": {
+          "me": -10,
+          "team": 10
+        },
+        "result": "初日の質問は「お昼、誘ってもいいですか」。",
+        "set": [
+          "mentor"
+        ]
+      },
+      "right": {
+        "label": "よくある質問にまとめてもらおう",
+        "effects": {
+          "me": 5,
+          "team": -5
+        },
+        "result": "小松くんの机に４冊目が置かれた。",
+        "set": [
+          "manual"
+        ]
+      },
+      "requires": [
+        "komatsu"
+      ],
+      "weight": 7
+    },
+    {
+      "id": "pair",
+      "speaker": "komatsu",
+      "once": true,
+      "phases": [
+        "seizou",
+        "test",
+        "release"
+      ],
+      "text": "今日の15分、僕が説明してもいいですか。ここの計算、箱を開けたときだけ１個ずれるんです。",
+      "left": {
+        "label": "明日の朝会で話してみよう",
+        "effects": {
+          "team": 10,
+          "me": -5
+        },
+        "result": "翌朝、堀さんがいちばん前に座った。",
+        "clear": [
+          "mentor"
+        ],
+        "set": [
+          "speaker"
+        ]
+      },
+      "right": {
+        "label": "二人で直して帰ろう",
+        "effects": {
+          "customer": 10,
+          "me": -10
+        },
+        "result": "ノートの最後に、小さな花丸が二つ。",
+        "clear": [
+          "mentor"
+        ]
+      },
+      "requires": [
+        "mentor",
+        "komatsu"
+      ],
+      "weight": 6
+    },
+    {
+      "id": "teacher",
+      "speaker": "aoki",
+      "once": true,
+      "phases": [
+        "test",
+        "release"
+      ],
+      "text": "この前みんなの前で話してた小松さん、うちの新人に教えてくれたよ。箱を１個、持ってきてさ。",
+      "left": {
+        "label": "次の研修、彼に任せます",
+        "effects": {
+          "customer": 10,
+          "budget": -10
+        },
+        "result": "講師の名札の裏には、まだ「研修中」。",
+        "clear": [
+          "speaker"
+        ]
+      },
+      "right": {
+        "label": "今度は私も教わりに行きます",
+        "effects": {
+          "team": 10,
+          "me": -10
+        },
+        "result": "空いていたのは、いちばん前の席だった。",
+        "clear": [
+          "speaker"
+        ]
+      },
+      "requires": [
+        "speaker",
+        "komatsu"
+      ],
+      "weight": 6
+    },
+    {
+      "id": "index",
+      "speaker": "komatsu",
+      "once": true,
+      "phases": [
+        "seizou",
+        "test",
+        "release"
+      ],
+      "text": "質問集、できました！ 一つだけ答えがなくて。「わからない時は誰に聞けばいいですか」。",
+      "left": {
+        "label": "私の名前を書いてください",
+        "effects": {
+          "me": -10,
+          "team": 10
+        },
+        "result": "翌朝、机の前に短い列ができていた。",
+        "clear": [
+          "manual"
+        ]
+      },
+      "right": {
+        "label": "窓口を当番制にしよう",
+        "effects": {
+          "team": -5,
+          "budget": 5
+        },
+        "result": "最初の当番は小松くんだった。",
+        "clear": [
+          "manual"
+        ]
+      },
+      "requires": [
+        "manual",
+        "komatsu"
+      ],
+      "weight": 6
+    },
+    {
+      "id": "thermos",
+      "speaker": "shiba",
+      "once": true,
+      "phases": [
+        "youken",
+        "sekkei"
+      ],
+      "text": "おや、今日も最終ですか。前のPMさんが置いてった水筒、持っていきません？ まだ温かいですよ。",
+      "left": {
+        "label": "中身、何ですか？",
+        "effects": {
+          "me": 10,
+          "team": -5
+        },
+        "result": "「私のお茶です。毎晩、いれ直してましてね」",
+        "set": [
+          "tea"
+        ]
+      },
+      "right": {
+        "label": "みんなの分も買ってきます",
+        "effects": {
+          "budget": -10,
+          "team": 10
+        },
+        "result": "自販機の「あったかい」が全部売り切れた。",
+        "set": [
+          "coins"
+        ]
+      },
+      "weight": 3
+    },
+    {
+      "id": "tea_return",
+      "speaker": "shiba",
+      "once": true,
+      "phases": [
+        "seizou",
+        "test"
+      ],
+      "text": "あの水筒、洗って返してくれたのはあなたが初めてです。底に、名前がいくつもあったでしょ。",
+      "left": {
+        "label": "私の名前も書いておきます",
+        "effects": {
+          "me": -5,
+          "team": 10
+        },
+        "result": "ふたの裏にしか、もう余白がなかった。",
+        "clear": [
+          "tea"
+        ],
+        "set": [
+          "thermos_name"
+        ]
+      },
+      "right": {
+        "label": "明日からは芝さんの分をいれます",
+        "effects": {
+          "me": -10,
+          "team": 5
+        },
+        "result": "翌晩、警備室に湯のみが二つ。",
+        "clear": [
+          "tea"
+        ],
+        "set": [
+          "two_cups"
+        ]
+      },
+      "requires": [
+        "tea"
+      ],
+      "weight": 6
+    },
+    {
+      "id": "two_cups",
+      "speaker": "shiba",
+      "once": true,
+      "phases": [
+        "release"
+      ],
+      "text": "今日で夜勤、最後なんですよ。例のお茶、今夜だけは定時に飲みませんか。",
+      "left": {
+        "label": "今、そちらに降ります",
+        "effects": {
+          "me": 10,
+          "customer": -5
+        },
+        "result": "初めて、窓の向こうの夕焼けを一緒に見た。",
+        "clear": [
+          "two_cups"
+        ]
+      },
+      "right": {
+        "label": "切替が終わったら必ず",
+        "effects": {
+          "customer": 10,
+          "me": -10
+        },
+        "result": "警備室に、水筒と「お先に」のメモが残っていた。",
+        "clear": [
+          "two_cups"
+        ]
+      },
+      "requires": [
+        "two_cups"
+      ],
+      "weight": 6
+    },
+    {
+      "id": "thermos_name",
+      "speaker": "makabe",
+      "once": true,
+      "phases": [
+        "test",
+        "release"
+      ],
+      "text": "警備室の水筒にあんたの名前があるよ。あれ、歴代PMの名前なんだってね。",
+      "left": {
+        "label": "もう一個、買ってこようか",
+        "effects": {
+          "budget": -10,
+          "team": 5
+        },
+        "result": "二つ目には、仲間全員の名前を入れた。",
+        "clear": [
+          "thermos_name"
+        ]
+      },
+      "right": {
+        "label": "私で最後にしたいな",
+        "effects": {
+          "me": -10,
+          "customer": 5
+        },
+        "result": "定時で帰れる切替計画を、朝まで考えた。",
+        "clear": [
+          "thermos_name"
+        ]
+      },
+      "requires": [
+        "thermos_name"
+      ],
+      "weight": 6
+    },
+    {
+      "id": "coins",
+      "speaker": "shiba",
+      "once": true,
+      "phases": [
+        "test",
+        "release"
+      ],
+      "text": "前に自販機を空っぽにした方ですね。今日は業者さんが倍入れてくれましたよ。",
+      "left": {
+        "label": "今日は定時で帰します",
+        "effects": {
+          "team": 10,
+          "customer": -10
+        },
+        "result": "翌朝、温かい缶がまだ全部残っていた。",
+        "clear": [
+          "coins"
+        ]
+      },
+      "right": {
+        "label": "今夜も全員分ください",
+        "effects": {
+          "budget": -10,
+          "team": 5
+        },
+        "result": "芝さんが無言で台車を貸してくれた。",
+        "clear": [
+          "coins"
+        ]
+      },
+      "requires": [
+        "coins"
+      ],
+      "weight": 6
+    },
+    {
+      "id": "tape_mark",
+      "speaker": "aoki",
+      "once": true,
+      "phases": [
+        "sekkei",
+        "seizou"
+      ],
+      "text": "新しい端末の台、高さは何センチにする？ 前の人はメジャー持って一日中ここにいたよ。",
+      "left": {
+        "label": "背の違う人を３人呼んでください",
+        "effects": {
+          "customer": 10,
+          "me": -10
+        },
+        "result": "壁に３本の線が引かれた。",
+        "set": [
+          "heights"
+        ]
+      },
+      "right": {
+        "label": "仕様書の平均身長に合わせます",
+        "effects": {
+          "budget": 10,
+          "customer": -10
+        },
+        "result": "平均身長の人は一人もいなかった。",
+        "set": [
+          "average"
+        ]
+      },
+      "weight": 3
+    },
+    {
+      "id": "heights",
+      "speaker": "aoki",
+      "once": true,
+      "phases": [
+        "test"
+      ],
+      "text": "壁の線、一番下のは私のだよ。試作の台、私にはぴったり。で、夜勤の子がずっと中腰。",
+      "left": {
+        "label": "高さを変えられる台にします",
+        "effects": {
+          "budget": -10,
+          "customer": 10
+        },
+        "result": "夜勤の子から、背筋の伸びた写真が届いた。",
+        "clear": [
+          "heights"
+        ],
+        "set": [
+          "desk"
+        ]
+      },
+      "right": {
+        "label": "交代のたびに私が調整します",
+        "effects": {
+          "me": -15,
+          "team": 5
+        },
+        "result": "シフト表に「台の人」が追加された。",
+        "clear": [
+          "heights"
+        ]
+      },
+      "requires": [
+        "heights"
+      ],
+      "weight": 6
+    },
+    {
+      "id": "desk",
+      "speaker": "aoki",
+      "once": true,
+      "phases": [
+        "release"
+      ],
+      "text": "新しい台、夜勤の子が休憩中に下げて使ってるよ。何してるか、見に来る？",
+      "left": {
+        "label": "今から行きます",
+        "effects": {
+          "me": -5,
+          "team": 10
+        },
+        "result": "箱の上で、次に入る子のための図解を描いていた。",
+        "clear": [
+          "desk"
+        ]
+      },
+      "right": {
+        "label": "写真だけ送ってください",
+        "effects": {
+          "me": 5,
+          "customer": -5
+        },
+        "result": "写っていたのは、こっちに手を振る軍手だった。",
+        "clear": [
+          "desk"
+        ]
+      },
+      "requires": [
+        "desk"
+      ],
+      "weight": 6
+    },
+    {
+      "id": "average",
+      "speaker": "aoki",
+      "once": true,
+      "phases": [
+        "test",
+        "release"
+      ],
+      "text": "平均身長の台ね、今は全員が自分の踏み台を持ち歩いてる。荷物より台のほうが重いよ。",
+      "left": {
+        "label": "台を作り直します",
+        "effects": {
+          "budget": -10,
+          "customer": 10
+        },
+        "result": "不要になった踏み台で集合写真を撮った。",
+        "clear": [
+          "average"
+        ]
+      },
+      "right": {
+        "label": "軽い踏み台を支給します",
+        "effects": {
+          "customer": -10,
+          "budget": 5
+        },
+        "result": "資産台帳に「踏み台管理台帳」が増えた。",
+        "clear": [
+          "average"
+        ]
+      },
+      "requires": [
+        "average"
+      ],
+      "weight": 6
+    }
+  ],
+  "reactions": {
+    "left": [
+      "intro",
+      "intro_next",
+      "pol_kanda",
+      "pol_nomikai",
+      "juchu",
+      "yk_estimate",
+      "golf_ai",
+      "no_comment",
+      "sk_review",
+      "sz_gate",
+      "impossible",
+      "unit_price",
+      "rl_gate",
+      "rl_night",
+      "rl_white",
+      "friday",
+      "blue_report",
+      "sudden_red",
+      "mom",
+      "komatsu_yoshinani",
+      "komatsu_fixed",
+      "komatsu_talk",
+      "komatsu_meet_doc",
+      "komatsu_meet_req",
+      "komatsu_daikou",
+      "red_team_low",
+      "badge",
+      "cold",
+      "gloves",
+      "pens",
+      "riceball",
+      "tax",
+      "demo",
+      "silence",
+      "reply",
+      "pallet",
+      "red",
+      "undo",
+      "clock",
+      "midnight",
+      "arrow",
+      "onepc",
+      "lunch",
+      "zip",
+      "catback",
+      "chair",
+      "zero",
+      "sound",
+      "blank",
+      "scale",
+      "weekend",
+      "label",
+      "song",
+      "award",
+      "printer",
+      "umbrella",
+      "shadow",
+      "pair",
+      "teacher",
+      "tea_return",
+      "two_cups",
+      "thermos_name",
+      "tape_mark",
+      "heights",
+      "desk",
+      "average"
+    ],
+    "right": [
+      "intro_project",
+      "pol_saeki",
+      "pol_douki",
+      "pol_room",
+      "pol_zennin",
+      "yk_split",
+      "minutes",
+      "sk_gate",
+      "button",
+      "keibi_again",
+      "tsuru",
+      "saeki_review",
+      "sz_java",
+      "hori_taken",
+      "evidence",
+      "ts_cut",
+      "ts_spec",
+      "uat_genba",
+      "uat_unread",
+      "incident",
+      "saburoku",
+      "brooks",
+      "komatsu_delete",
+      "komatsu_meet_quit",
+      "rescue",
+      "red_customer_low",
+      "red_customer_high",
+      "red_budget_low",
+      "red_budget_high",
+      "red_team_high",
+      "red_me_low",
+      "red_me_high",
+      "seat",
+      "photo",
+      "fax",
+      "diary",
+      "name",
+      "ink",
+      "bell",
+      "sleep",
+      "cat",
+      "morning",
+      "birthday",
+      "double",
+      "gatepass",
+      "tape",
+      "light",
+      "cake",
+      "meal",
+      "index",
+      "thermos",
+      "coins"
+    ]
+  }
+}

@@ -3,11 +3,9 @@
 //   node tools/simulate.js                 # all strategies, 5000 projects each
 //   node tools/simulate.js --n 20000 --seed 7 --strategy careful
 // Reconstructed in 2026-12 (the original v0.2.0 simulator was lost); numbers are comparable in spirit, not identical.
-const fs = require('fs');
-const path = require('path');
 const { createEngine } = require('../src/engine.js');
 
-const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'cards.json'), 'utf8'));
+const { data } = require('./game-data');
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > -1 ? process.argv[i + 1] : def; };
 const N = +arg('n', 5000);
 const SEED = +arg('seed', 1);

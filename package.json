@@ -8,6 +8,7 @@
     "validate": "node tools/validate.js",
     "sim": "node tools/simulate.js",
     "fmt": "node tools/format-cards.js",
+    "preview": "node tools/validate.js --preview && node tools/build.js --preview && node tools/test-preview.js --preview",
     "check": "node tools/validate.js && node tools/format-cards.js --check && node tools/build.js"
   },
   "engines": { "node": ">=18" }

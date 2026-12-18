@@ -12,7 +12,9 @@
 - 検収完了 → 同一个 PM 接下一个案件（成功的奖励就是下一个案件），阶段和事件重置。
 - 「歴代PM」sheet：代／氏名／着任日／稼働／検収件数／退任理由。只在当前会话内保留（没有存档，OUT-002）。
 
-## 画面（src/template.html）
+## 正式版画面（src/template.html、src/game.css、src/app.js、src/input.js）
+
+另有[独立试玩稿](../preview/README.md)，包含社内报版式、角色表情和待审剧情。
 
 整个画面是一张 Excel 方眼紙：
 - 顶部绿色文件栏（`新人なのにPMを任された_v{meta.version}.xlsx`）

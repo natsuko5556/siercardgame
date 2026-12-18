@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>审卡室 · 新人なのに、PMを任された</title>
+<style>
+* {box-sizing:border-box}
+body {margin:auto;background:#154847;color:#152636;font:15px/1.6 system-ui,sans-serif;max-width:900px}
+header,article {background:#fff4d6;border:2px solid;box-shadow:4px 4px;margin:14px;padding:18px}
+h1 {font-size:21px;margin:0 0 6px}
+p {margin:6px 0 12px}
+nav,footer {display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+select,button,input {border:1.5px solid #152636;border-radius:4px;padding:8px;background:#fffdf6;font:inherit;color:inherit;min-width:0;max-width:100%}
+button {background:#ffcb45;cursor:pointer;font-weight:bold}
+label {white-space:nowrap}
+input {flex:1;min-width:155px}
+header {position:sticky;top:0;z-index:1}
+small {color:#415261;display:block;overflow-wrap:anywhere}
+#count {margin-left:auto;font-weight:bold}
+h2 {font-size:15px;margin:0;color:#a32b20}
+.face {width:92px;aspect-ratio:1;background-image:url(data:image/webp;base64,__STAFF__);background-size:402% 402%;float:left;margin:0 14px 10px 0;border:2px solid}
+.line {font-size:18px;font-weight:700}
+.options {clear:both;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.option {background:#fffdf3;border-left:5px solid #58b6a6;padding:10px}
+.option+div {border-color:#ffbd21}
+footer select {font-weight:bold}
+@media(max-width:600px) {
+ header {position:static}
+ header,article {padding:12px;margin:10px}
+ .options {grid-template-columns:auto}
+ .face {width:70px}
+ .line {font-size:16px}
+}
+</style>
+<header>
+<h1>审卡室　／　v0.3.0 试玩稿</h1>
+<small id="storage">判定和备注自动保存在当前浏览器。换设备前请导出。审阅结果不会自动合入正式版。</small>
+<nav>
+<select id="speaker" aria-label="角色"><option value="">全部角色</option></select>
+<select id="phase" aria-label="工程"><option value="">全部工程</option></select>
+<select id="type" aria-label="类型"><option value="">全部草稿</option><option>新增</option><option>改写</option></select>
+<select id="filter" aria-label="判定"><option value="">全部判定</option></select>
+<button id="save">导出全部结果</button>
+<span id="count" aria-live="polite"></span>
+</nav>
+</header>
+<main></main>
+<script type="application/json" id="data">__REVIEW_JSON__</script>
+<script>
+const $ = id => document.getElementById(id);
+const {cards,characters,meta,stats,original} = JSON.parse($('data').textContent);
+const statuses = ['待审','通过','修改','淘汰'];
+const key = 'sier-review-' + meta.version;
+let results = {};
+function offline() {
+  $('storage').textContent = '浏览器无法保存进度，请在关闭前导出结果。';
+}
+try { results = JSON.parse(localStorage.getItem(key)) || {}; } catch { offline(); }
+const options = (id, pairs) => pairs.forEach(([value,label]) => $(id).add(new Option(label,value)));
+options('speaker', Object.entries(characters).map(([k,p]) => [k,p.name]));
+options('phase', meta.phases.map(p => [p.key,p.label]).concat([['other','通用 / 连锁']]));
+options('filter', statuses.map(x => [x,x]));
+function node(parent,tag,text,cls) {
+  const el = document.createElement(tag);
+  if (cls) el.className=cls;
+  el.textContent=text;
+  parent.append(el);
+  return el;
+}
+const rows = cards.map((c,i) => {
+  const p=characters[c.speaker], old=original[c.id], type=old?'改写':'新增';
+  const entry=results[c.id] ||= {status:'待审',note:''};
+  const row=node(document.querySelector('main'),'article','');
+  const face=node(row,'div','','face');
+  face.style.backgroundPosition=(p.portrait%4*100/3)+'% '+(Math.floor(p.portrait/4)*100/3)+'%';
+  const phase=(c.phases||[]).map(k=>meta.phases.find(p=>p.key===k).label).join(' / ') || '通用 / 连锁';
+  node(row,'h2',String(i+1).padStart(2,'0')+' · '+type+' · '+p.name+' · '+phase);
+  node(row,'small',[c.id,...(c.requires||[]).map(k=>'需要 '+k),c.danger,c.start].filter(Boolean).join('　'));
+  node(row,'p',c.text,'line').lang='ja';
+  if (old) {
+    const details=node(row,'details','');
+    node(details,'summary','查看原文');
+    node(details,'p',old.text+'　← '+old.left.label+'　→ '+old.right.label).lang='ja';
+  }
+  const choices=node(row,'div','','options');
+  for (const side of ['left','right']) {
+    const a=c[side], box=node(choices,'div','','option');
+    node(box,'b',(side==='left'?'← ':'→ ')+a.label).lang='ja';
+    const effects=Object.entries(a.effects||{}).map(([k,v])=>stats.find(s=>s.key===k).label+(v>0?'+':'')+v);
+    node(box,'small',effects.concat(a.gamble?['随机结果']:[]).join('　'));
+    if (a.result) node(box,'div',a.result).lang='ja';
+    for (const [k,label] of [['set','设置'],['clear','清除'],['next','接续']]) if (a[k]) node(box,'small',label+' '+a[k].join(', '));
+  }
+  const footer=node(row,'footer','');
+  const select=node(footer,'select','');
+  select.setAttribute('aria-label',c.id+' 判定');
+  statuses.forEach(s=>select.add(new Option(s,s)));
+  select.value=entry.status;
+  const note=node(footer,'input','');
+  note.placeholder='修改意见或备注';
+  note.value=entry.note;
+  note.setAttribute('aria-label',c.id+' 备注');
+  select.onchange=note.oninput=()=>{
+    entry.status=select.value;
+    entry.note=note.value;
+    try {localStorage.setItem(key,JSON.stringify(results));} catch {offline();}
+    update();
+  };
+  return {row,c,type,entry};
+});
+function update() {
+  let visible=0,done=0;
+  for (const {row,c,type,entry} of rows) {
+    const choices={speaker:[c.speaker],type:[type],filter:[entry.status],phase:c.phases||['other']};
+    row.hidden=Object.keys(choices).some(key=>{
+      const value=$(key).value;
+      return value && !choices[key].includes(value);
+    });
+    if (!row.hidden) visible++;
+    if (entry.status!=='待审') done++;
+  }
+  $('count').textContent='显示 '+visible+' · 已审 '+done+'/'+rows.length;
+}
+document.querySelector('nav').onchange=update;
+$('save').onclick=()=>{
+  const reviews=rows.map(({c,entry},i)=>({number:i+1,id:c.id,text:c.text,...entry}));
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({version:meta.version,reviews},null,2)],{type:'application/json'}));
+  link.download='sier-review.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+update();
+</script>
+</html>
